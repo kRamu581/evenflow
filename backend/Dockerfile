@@ -30,12 +30,13 @@ USER eventflow:eventflow
 COPY --from=builder --chown=eventflow:eventflow /workspace/target/*.jar app.jar
 
 # Container configuration
-ENV SERVER_PORT=8080
+# PORT is overridden by the hosting platform (Render sets it at runtime).
+ENV PORT=8080
 ENV JAVA_OPTS="-XX:MaxRAMPercentage=75.0 -XX:+UseG1GC -Djava.security.egd=file:/dev/./urandom"
 
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
-  CMD curl -f http://localhost:8080/actuator/health || exit 1
+  CMD curl -f "http://localhost:${PORT}/actuator/health" || exit 1
 
 ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]

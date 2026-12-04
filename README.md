@@ -194,15 +194,15 @@ EventFlow runs as two stateless services (a Spring Boot API and a static React S
 
 Run `docker compose up --build` on any Docker host and expose ports 80 (frontend) and 8080 (API). The compose file enables the `seed` profile by default, so an empty database gets the demo organizer and sample events. Set `DB_PASSWORD`, `JWT_SECRET`, `CORS_ALLOWED_ORIGINS`, and `EVENTFLOW_DEMO_ORGANIZER_PASSWORD` in `.env` before exposing the host publicly.
 
-### Option B — Render (API + PostgreSQL) and Vercel (frontend)
+### Option B — Render (API + PostgreSQL) and a static frontend (Render or Vercel)
 
 1. Create a PostgreSQL 16 database (Render, Neon, Supabase, or any managed provider).
-2. Deploy the `backend/` directory as a Docker web service. Configure:
+2. Deploy the backend as a Docker web service. Leave **Root Directory** empty — the repository root contains a Dockerfile for Render — or set Root Directory to `backend` and use `./Dockerfile` there. The app binds to the platform-provided `PORT` automatically. Configure:
    * `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
    * `JWT_SECRET` — a random 512-bit-or-longer secret
-   * `CORS_ALLOWED_ORIGINS` — the exact Vercel origin, e.g. `https://your-app.vercel.app` (no trailing slash)
+   * `CORS_ALLOWED_ORIGINS` — the exact frontend origin, e.g. `https://your-app.onrender.com` (no trailing slash)
    * `SPRING_PROFILES_ACTIVE=seed` — seeds the demo organizer and three events when the database is empty
-3. Deploy the `frontend/` directory to Vercel. Set the build-time environment variable `VITE_API_BASE_URL=https://<backend-host>/api`, then redeploy. `vercel.json` only provides the SPA fallback; API calls go directly to the backend.
+3. Deploy `frontend/` as a static site (Render) or to Vercel. Set the build-time environment variable `VITE_API_BASE_URL=https://<backend-host>/api`, then redeploy. `vercel.json` only provides the SPA fallback; API calls go directly to the backend.
 4. Confirm `https://<backend-host>/actuator/health` reports `UP`, then register/login or use the demo organizer account.
 5. Submit the public frontend URL and the public repository URL.
 
