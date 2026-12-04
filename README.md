@@ -186,6 +186,26 @@ Open `http://localhost:5173` in your browser.
 
 ---
 
+## Live Deployment
+
+| Service | URL |
+|---------|-----|
+| Web application | https://evenflow-ytwo.onrender.com |
+| REST API | https://eventflow-backend-1q25.onrender.com/api |
+| Health check | https://eventflow-backend-1q25.onrender.com/actuator/health |
+| Source repository | https://github.com/kRamu581/evenflow |
+
+Demo accounts (seeded through `SPRING_PROFILES_ACTIVE=seed`):
+
+| Role | Email | Password |
+|------|-------|----------|
+| Organizer | `organizer@eventflow.com` | `Password123!` |
+| Attendee | `user@eventflow.com` | `Password123!` |
+
+> Render's free web services sleep after a period of inactivity. The first request can take 60–90 seconds while the API and PostgreSQL wake up; subsequent requests are fast.
+
+---
+
 ## Deployment
 
 EventFlow runs as two stateless services (a Spring Boot API and a static React SPA) plus PostgreSQL. Either deploy the full stack on one host or split the frontend and backend.
@@ -202,7 +222,7 @@ Run `docker compose up --build` on any Docker host and expose ports 80 (frontend
    * `JWT_SECRET` — a random 512-bit-or-longer secret
    * `CORS_ALLOWED_ORIGINS` — the exact frontend origin, e.g. `https://your-app.onrender.com` (no trailing slash)
    * `SPRING_PROFILES_ACTIVE=seed` — seeds the demo organizer and three events when the database is empty
-3. Deploy `frontend/` as a static site (Render) or to Vercel. Set the build-time environment variable `VITE_API_BASE_URL=https://<backend-host>/api`, then redeploy. `vercel.json` only provides the SPA fallback; API calls go directly to the backend.
+3. Deploy `frontend/` as a static site (Render) or to Vercel. Set the build-time environment variable `VITE_API_BASE_URL=https://<backend-host>` (the frontend appends `/api` automatically) or `https://<backend-host>/api`, then redeploy. `vercel.json` only provides the SPA fallback; API calls go directly to the backend.
 4. Confirm `https://<backend-host>/actuator/health` reports `UP`, then register/login or use the demo organizer account.
 5. Submit the public frontend URL and the public repository URL.
 

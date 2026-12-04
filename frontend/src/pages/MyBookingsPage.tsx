@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { BookingResponse, HoldResponse } from '../types';
-import { bookingService, holdService, getErrorMessage } from '../services/api';
+import { BookingResponse, EventResponse, HoldResponse } from '../types';
+import { bookingService, eventService, holdService, getErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -36,6 +36,7 @@ export const MyBookingsPage: React.FC = () => {
   const [selectedBooking, setSelectedBooking] = useState<BookingResponse | null>(null);
   const [selectedHold, setSelectedHold] = useState<HoldResponse | null>(null);
   const [ticketBooking, setTicketBooking] = useState<BookingResponse | null>(null);
+  const [ticketEvent, setTicketEvent] = useState<EventResponse | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
   const [isReleasingHold, setIsReleasingHold] = useState(false);
 
@@ -126,6 +127,17 @@ export const MyBookingsPage: React.FC = () => {
       hour: '2-digit',
       minute: '2-digit',
     });
+  };
+
+  const openTicket = async (booking: BookingResponse) => {
+    setTicketBooking(booking);
+    setTicketEvent(null);
+    try {
+      const event = await eventService.getEventById(booking.eventId);
+      setTicketEvent(event);
+    } catch {
+      // The ticket still renders from booking data if the event lookup fails.
+    }
   };
 
   return (
@@ -435,7 +447,7 @@ export const MyBookingsPage: React.FC = () => {
                         <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
                           {isConfirmed && (
                             <button
-                              onClick={() => setTicketBooking(booking)}
+                              onClick={() => openTicket(booking)}
                               className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream shadow-sm transition-colors hover:bg-ink-700"
                             >
                               <QrCode className="h-3.5 w-3.5 text-accent" />
@@ -500,9 +512,12 @@ export const MyBookingsPage: React.FC = () => {
       {/* Digital Event Ticket Pass (Apple Wallet Style Modal) */}
       <EventTicketModal
         isOpen={!!ticketBooking}
-        onClose={() => setTicketBooking(null)}
+        onClose={() => {
+          setTicketBooking(null);
+          setTicketEvent(null);
+        }}
         booking={ticketBooking}
-        event={null}
+        event={ticketEvent}
         attendeeName={
           ticketBooking?.userName ||
           (user ? `${user.firstName} ${user.lastName}` : undefined)
