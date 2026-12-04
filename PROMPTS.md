@@ -269,6 +269,21 @@ This log records genuine interactions, generation critiques, edge-case correctio
 - **Remaining Submission Blocker**: No working public deployment URL was found (`https://eventflow.vercel.app` is an unrelated page). The public GitHub repo exists, but the deployed app link and submission form still need to be completed before the deadline.
 - **Commit**: `Pending commit of submission-readiness fixes`
 
+---
+
+### Entry 14: Render Deployment Hardening
+- **Date**: 2026-12-04
+- **User Request**:
+  Deploy the backend on Render, fix build and runtime failures, and diagnose the PostgreSQL startup error.
+- **Defects Identified & Corrected**:
+  1. *Root Dockerfile Missing*: Render builds from the repository root by default, but the Dockerfile only existed in `backend/`. Added a root `Dockerfile` and `.dockerignore`.
+  2. *Fixed Port*: The container always bound 8080 while Render injects `PORT`. Changed `server.port` to `${PORT:8080}` and made the Docker health check use the same variable.
+  3. *Single-URL Database Configuration*: Render can inject one `DATABASE_URL` when a database is linked, but the app only read `DB_HOST`/`DB_NAME`/etc. Added `DatabaseUrlEnvironmentPostProcessor` to translate `postgres://` and `postgresql://` URLs into Spring datasource properties, while keeping `SPRING_DATASOURCE_URL` as the highest-priority override.
+  4. *Database Name Mismatch*: The deployment connected successfully but failed with `FATAL: database "eventflow_db" does not exist`. Documented using the exact Render database name and the `DATABASE_URL` alternative in `README.md`.
+- **Verification Method**:
+  - Backend: `mvn test` — 64 tests run, 0 failures, 0 errors, 10 Testcontainers tests skipped because Docker is unavailable.
+- **Commit**: `fix: support Render DATABASE_URL and document database selection`
+
 
 
 

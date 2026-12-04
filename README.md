@@ -198,13 +198,15 @@ Run `docker compose up --build` on any Docker host and expose ports 80 (frontend
 
 1. Create a PostgreSQL 16 database (Render, Neon, Supabase, or any managed provider).
 2. Deploy the backend as a Docker web service. Leave **Root Directory** empty — the repository root contains a Dockerfile for Render — or set Root Directory to `backend` and use `./Dockerfile` there. The app binds to the platform-provided `PORT` automatically. Configure:
-   * `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   * Database connection — either a single `DATABASE_URL` (on Render, use the Postgres **Connect → Internal Database URL**, or **Add from database** on the Environment page) or the discrete `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD` variables. `DATABASE_URL` may use the `postgres://` or `postgresql://` scheme and takes precedence over the `DB_*` defaults.
    * `JWT_SECRET` — a random 512-bit-or-longer secret
    * `CORS_ALLOWED_ORIGINS` — the exact frontend origin, e.g. `https://your-app.onrender.com` (no trailing slash)
    * `SPRING_PROFILES_ACTIVE=seed` — seeds the demo organizer and three events when the database is empty
 3. Deploy `frontend/` as a static site (Render) or to Vercel. Set the build-time environment variable `VITE_API_BASE_URL=https://<backend-host>/api`, then redeploy. `vercel.json` only provides the SPA fallback; API calls go directly to the backend.
 4. Confirm `https://<backend-host>/actuator/health` reports `UP`, then register/login or use the demo organizer account.
 5. Submit the public frontend URL and the public repository URL.
+
+> **`FATAL: database "..." does not exist`** means the host, user, and password are correct but the database name is not. Copy the exact name from the Postgres **Info** page, or set the complete **Internal Database URL** as `DATABASE_URL` and remove the discrete `DB_*` variables. On Render you can also open the database's PSQL console and run `CREATE DATABASE eventflow_db;` if you want to keep the existing `DB_NAME`.
 
 > **Why not a Vercel `/api` rewrite?** Vercel does not expand `${...}` environment variables inside `vercel.json` rewrite destinations. The frontend therefore uses `VITE_API_BASE_URL` at build time, which works for any backend host.
 
