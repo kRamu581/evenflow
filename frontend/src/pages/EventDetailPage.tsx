@@ -10,18 +10,23 @@ import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventTicketModal } from '../components/EventTicketModal';
 import { EVENT_IMAGES, getEventImageUrl } from '../utils/eventImages';
 import {
-  Calendar,
-  MapPin,
-  User,
-  Clock,
-  Ticket,
-  CheckCircle2,
   AlertCircle,
-  Loader2,
   ArrowLeft,
-  ShieldCheck,
+  ArrowUpRight,
   Building,
+  Calendar,
+  CheckCircle2,
+  Clock,
   CreditCard,
+  Loader2,
+  LockKeyhole,
+  MapPin,
+  Minus,
+  Plus,
+  ShieldCheck,
+  Ticket,
+  Timer,
+  User,
 } from 'lucide-react';
 
 export const EventDetailPage: React.FC = () => {
@@ -78,7 +83,10 @@ export const EventDetailPage: React.FC = () => {
       try {
         const myHolds = await holdService.getMyHolds();
         const existing = myHolds.find(
-          (h) => h.eventId === Number(eventId) && h.status === 'ACTIVE' && new Date(h.expiresAt).getTime() > Date.now()
+          (h) =>
+            h.eventId === Number(eventId) &&
+            h.status === 'ACTIVE' &&
+            new Date(h.expiresAt).getTime() > Date.now()
         );
         if (existing) {
           setActiveHold(existing);
@@ -150,7 +158,6 @@ export const EventDetailPage: React.FC = () => {
       const booking = await holdService.confirmHold(activeHold.holdReference, currentKey);
       setConfirmedBooking(booking);
       setActiveHold(null);
-      setShowTicketModal(true);
       showToast('Booking successfully confirmed! Digital ticket issued.', 'success');
       await fetchEventDetails();
     } catch (err) {
@@ -203,26 +210,28 @@ export const EventDetailPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-[#E11D48]" />
-        <p className="text-sm font-medium text-gray-500">Loading event details...</p>
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 bg-cream">
+        <Loader2 className="h-8 w-8 animate-spin text-accent" />
+        <p className="text-sm font-medium text-ink/50">Loading event details...</p>
       </div>
     );
   }
 
   if (loadError || !event) {
     return (
-      <div className="max-w-xl mx-auto my-16 p-8 bg-rose-50/70 border border-rose-200 rounded-2xl text-center shadow-xs">
-        <div className="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center mx-auto mb-3 text-[#E11D48]">
-          <AlertCircle className="w-6 h-6" />
+      <div className="mx-auto my-16 max-w-xl rounded-3xl border border-rose-200 bg-rose-50/70 p-8 text-center shadow-sm">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-accent">
+          <AlertCircle className="h-6 w-6" />
         </div>
-        <h2 className="text-xl font-bold text-gray-900 mb-2">Event Not Found</h2>
-        <p className="text-sm text-gray-600 mb-6 leading-relaxed">{loadError || 'The requested event could not be found.'}</p>
+        <h2 className="text-xl font-bold text-ink">Event Not Found</h2>
+        <p className="mb-6 mt-2 text-sm leading-relaxed text-ink/60">
+          {loadError || 'The requested event could not be found.'}
+        </p>
         <Link
           to="/events"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-semibold transition-colors shadow-xs"
+          className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-ink-700"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="h-4 w-4" />
           Back to Event Catalog
         </Link>
       </div>
@@ -231,354 +240,451 @@ export const EventDetailPage: React.FC = () => {
 
   const isSoldOut = event.inventory.availableSeats <= 0;
   const eventImage = getEventImageUrl(event.title, event.id);
+  const maxSeats = Math.min(10, event.inventory.availableSeats);
+  const capacity = event.inventory.capacity;
+  const available = event.inventory.availableSeats;
+  const reservedPercent = capacity > 0 ? ((capacity - available) / capacity) * 100 : 0;
+
+  const updateQuantity = (next: number) => {
+    setQuantity(Math.min(Math.max(1, next), Math.max(1, maxSeats)));
+  };
 
   return (
-    <div className="bg-white min-h-[calc(100vh-4rem)] pb-16">
-      {/* Top Breadcrumb & Hero */}
-      <div className="border-b border-gray-100 bg-[#F8FAFC]/60">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-          <Link
-            to="/events"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-gray-500 hover:text-gray-900 transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Event Catalog
-          </Link>
-        </div>
+    <div className="min-h-[calc(100vh-4rem)] bg-cream pb-20">
+      {/* Breadcrumb */}
+      <div className="container-page pt-6">
+        <Link
+          to="/events"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink/50 transition-colors hover:text-ink sm:text-sm"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to Event Catalog
+        </Link>
       </div>
 
-      {/* Hero Banner Container */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
-        <div className="relative rounded-2xl overflow-hidden border border-gray-200 shadow-xs aspect-[18/8] sm:aspect-[2.4/1] bg-gray-900">
+      {/* Cinematic Hero */}
+      <div className="container-page mt-4">
+        <div className="relative overflow-hidden rounded-[2rem] border border-ink/10 bg-ink">
           <img
             src={eventImage}
             alt={event.title}
-            className="w-full h-full object-cover filter brightness-[0.85]"
+            className="absolute inset-0 h-full w-full object-cover opacity-85"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-gray-950/90 via-gray-950/40 to-transparent flex flex-col justify-end p-6 sm:p-10">
-            <div className="max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#E11D48] text-white">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                  Live Event
-                </span>
-                <span className="px-2.5 py-1 rounded-full text-xs font-medium bg-white/20 backdrop-blur-xs text-white">
-                  ID: #{event.id}
-                </span>
-              </div>
-              <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight mb-2">
-                {event.title}
-              </h1>
-              <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm text-gray-200">
-                <span className="flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-rose-300" />
-                  {formatDate(event.startTime)}
-                </span>
-                <span className="hidden sm:inline text-gray-400">•</span>
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="w-4 h-4 text-gray-300" />
-                  {event.venue}
-                </span>
-              </div>
+          <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/60 to-ink/10" />
+
+          <div className="relative flex min-h-[430px] flex-col justify-end p-6 sm:min-h-[520px] sm:p-10">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-white">
+                <span className="h-1.5 w-1.5 rounded-full bg-white" />
+                Live Event
+              </span>
+              <span className="rounded-full border border-cream/20 bg-cream/10 px-3 py-1 text-[11px] font-medium text-cream backdrop-blur">
+                Event #{event.id}
+              </span>
+              <AvailabilityBadge inventory={event.inventory} />
+            </div>
+
+            <h1 className="mt-5 max-w-4xl font-display text-4xl leading-[1.02] tracking-tight text-cream sm:text-6xl">
+              {event.title}
+            </h1>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-cream/75 sm:text-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 bg-ink/30 px-3 py-1.5 backdrop-blur">
+                <Calendar className="h-4 w-4 text-accent" />
+                {formatDate(event.startTime)}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 bg-ink/30 px-3 py-1.5 backdrop-blur">
+                <MapPin className="h-4 w-4 text-cream/50" />
+                {event.venue}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-cream/15 bg-ink/30 px-3 py-1.5 backdrop-blur">
+                <User className="h-4 w-4 text-cream/50" />
+                {event.organizer?.firstName} {event.organizer?.lastName}
+              </span>
             </div>
           </div>
         </div>
       </div>
 
       {/* Main Two-Column Layout */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: Event Narrative & Details (7 cols) */}
-          <div className="lg:col-span-7 space-y-8">
-            {/* About The Event */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-xs">
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight mb-4">
-                About The Event
+      <div className="container-page mt-10 sm:mt-12">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+          {/* Left Column */}
+          <div className="space-y-6 lg:col-span-7">
+            {/* About */}
+            <section className="rounded-3xl border border-ink/10 bg-white p-7 shadow-sm sm:p-9">
+              <div className="eyebrow eyebrow-dot text-accent">About the event</div>
+              <h2 className="mt-3 font-display text-3xl tracking-tight text-ink">
+                The experience
               </h2>
-              <p className="text-sm sm:text-base text-gray-600 leading-relaxed whitespace-pre-line">
+              <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink/60 sm:text-base">
                 {event.description}
               </p>
-            </div>
+            </section>
 
-            {/* Additional Information */}
-            <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-xs space-y-6">
-              <h3 className="text-lg font-bold text-gray-900 tracking-tight">
+            {/* Details */}
+            <section className="rounded-3xl border border-ink/10 bg-white p-7 shadow-sm sm:p-9">
+              <h3 className="font-display text-2xl tracking-tight text-ink">
                 Additional Information
               </h3>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 text-sm">
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                    <User className="w-3.5 h-3.5 text-gray-400" />
-                    Speakers & Host
+              <div className="mt-6 grid grid-cols-1 gap-6 text-sm sm:grid-cols-2">
+                <div>
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
+                    <User className="h-3.5 w-3.5 text-ink/30" />
+                    Speakers &amp; Host
                   </div>
-                  <p className="font-semibold text-gray-900">
+                  <p className="mt-2 font-semibold text-ink">
                     {event.organizer?.firstName} {event.organizer?.lastName}
                   </p>
-                  <p className="text-xs text-gray-500">{event.organizer?.email}</p>
+                  <p className="mt-0.5 text-xs text-ink/45">{event.organizer?.email}</p>
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                    <Clock className="w-3.5 h-3.5 text-gray-400" />
+                <div>
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
+                    <Clock className="h-3.5 w-3.5 text-ink/30" />
                     Schedule
                   </div>
-                  <p className="text-xs text-gray-700">Starts: {formatDate(event.startTime)}</p>
-                  <p className="text-xs text-gray-500">Ends: {formatDate(event.endTime)}</p>
+                  <p className="mt-2 text-xs text-ink/70">Starts: {formatDate(event.startTime)}</p>
+                  <p className="mt-1 text-xs text-ink/45">Ends: {formatDate(event.endTime)}</p>
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                    <Building className="w-3.5 h-3.5 text-gray-400" />
+                <div>
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
+                    <Building className="h-3.5 w-3.5 text-ink/30" />
                     Venue
                   </div>
-                  <p className="font-semibold text-gray-900">{event.venue}</p>
-                  <p className="text-xs text-gray-500">Verified event hall</p>
+                  <p className="mt-2 font-semibold text-ink">{event.venue}</p>
+                  <p className="mt-0.5 text-xs text-ink/45">Verified event hall</p>
                 </div>
 
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500">
-                    <CreditCard className="w-3.5 h-3.5 text-gray-400" />
+                <div>
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-ink/40">
+                    <CreditCard className="h-3.5 w-3.5 text-ink/30" />
                     Admission Cost
                   </div>
-                  <p className="font-semibold text-emerald-600">Complimentary Entry</p>
-                  <p className="text-xs text-gray-500">Standard general admission</p>
+                  <p className="mt-2 font-semibold text-emerald-600">Complimentary Entry</p>
+                  <p className="mt-0.5 text-xs text-ink/45">Standard general admission</p>
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* Curated Gallery Strip (Inspired by Reference #2) */}
-            <div className="space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-gray-500">
-                Venue & Atmosphere Preview
+            {/* Gallery */}
+            <section>
+              <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink/40">
+                Venue &amp; Atmosphere Preview
               </h3>
-              <div className="grid grid-cols-4 gap-2 sm:gap-3 rounded-2xl overflow-hidden border border-gray-200">
-                <img
-                  src={EVENT_IMAGES.lightTunnel}
-                  alt="Gallery Tunnel"
-                  className="w-full aspect-square object-cover hover:scale-105 transition-transform duration-300"
-                />
-                <img
-                  src={EVENT_IMAGES.honeycombCeiling}
-                  alt="Gallery Ceiling"
-                  className="w-full aspect-square object-cover hover:scale-105 transition-transform duration-300"
-                />
-                <img
-                  src={EVENT_IMAGES.fiberOptics}
-                  alt="Gallery Fiber"
-                  className="w-full aspect-square object-cover hover:scale-105 transition-transform duration-300"
-                />
-                <img
-                  src={EVENT_IMAGES.glassFacade}
-                  alt="Gallery Glass"
-                  className="w-full aspect-square object-cover hover:scale-105 transition-transform duration-300"
-                />
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                {[
+                  { src: EVENT_IMAGES.lightTunnel, alt: 'Gallery Tunnel' },
+                  { src: EVENT_IMAGES.honeycombCeiling, alt: 'Gallery Ceiling' },
+                  { src: EVENT_IMAGES.fiberOptics, alt: 'Gallery Fiber' },
+                  { src: EVENT_IMAGES.glassFacade, alt: 'Gallery Glass' },
+                ].map((image) => (
+                  <div
+                    key={image.alt}
+                    className="overflow-hidden rounded-2xl border border-ink/10 bg-cream-100"
+                  >
+                    <img
+                      src={image.src}
+                      alt={image.alt}
+                      className="aspect-square w-full object-cover transition-transform duration-500 hover:scale-105"
+                    />
+                  </div>
+                ))}
               </div>
-            </div>
+            </section>
 
-            {/* Detailed Real-Time Inventory Card */}
+            {/* Inventory */}
             <AvailabilityBadge inventory={event.inventory} detailed={true} />
           </div>
 
-          {/* Right Column: Sticky Reservation & Hold Panel (5 cols) */}
-          <div className="lg:col-span-5 sticky top-24 self-start space-y-6">
-            {/* Confirmed Booking Banner */}
-            {confirmedBooking && (
-              <div className="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-6 text-emerald-950 shadow-xs">
-                <div className="flex items-center gap-2.5 mb-2.5 text-emerald-700">
-                  <CheckCircle2 className="w-6 h-6 shrink-0" />
-                  <h3 className="text-lg font-bold">Booking Confirmed!</h3>
-                </div>
-                <p className="text-xs text-emerald-800 leading-relaxed mb-4">
-                  Your seats are permanently secured. Your confirmation reference is ready below.
-                </p>
+          {/* Right Column: Sticky Reservation Panel */}
+          <aside className="lg:col-span-5">
+            <div className="space-y-5 lg:sticky lg:top-24">
+              {/* Confirmed Booking */}
+              {confirmedBooking && (
+                <div className="rounded-3xl border border-emerald-200 bg-emerald-50/80 p-6 shadow-sm sm:p-7">
+                  <div className="flex items-center gap-2.5 text-emerald-700">
+                    <CheckCircle2 className="h-6 w-6 shrink-0" />
+                    <h3 className="font-display text-2xl tracking-tight">Booking Confirmed!</h3>
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-emerald-800">
+                    Your seats are permanently secured. Your confirmation reference is ready
+                    below.
+                  </p>
 
-                <div className="bg-white p-4 rounded-xl border border-emerald-200 space-y-2 mb-5 text-xs font-mono">
-                  <div>
-                    <span className="text-gray-500">Reference:</span>{' '}
-                    <span className="font-bold text-emerald-700">{confirmedBooking.bookingReference}</span>
+                  <div className="mt-5 space-y-2 rounded-2xl border border-emerald-200 bg-white p-4 font-mono text-xs">
+                    <div className="flex justify-between gap-3">
+                      <span className="text-ink/45">Reference</span>
+                      <span className="font-bold text-emerald-700">
+                        {confirmedBooking.bookingReference}
+                      </span>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-ink/45">Seats booked</span>
+                      <span className="font-bold text-ink">{confirmedBooking.quantity}</span>
+                    </div>
+                    <div className="flex justify-between gap-3">
+                      <span className="text-ink/45">Attendee</span>
+                      <span className="truncate text-ink">
+                        {confirmedBooking.userName ||
+                          `${user?.firstName || ''} ${user?.lastName || ''}`.trim() ||
+                          'Registered Attendee'}
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <span className="text-gray-500">Seats Booked:</span>{' '}
-                    <span className="font-bold text-gray-900">{confirmedBooking.quantity}</span>
+
+                  <div className="mt-5 space-y-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowTicketModal(true)}
+                      className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 px-4 text-xs font-bold text-cream shadow-sm transition-colors hover:bg-ink-700"
+                    >
+                      <Ticket className="h-4 w-4 text-accent" />
+                      <span>View Digital Ticket Pass</span>
+                    </button>
+
+                    <Link
+                      to="/bookings"
+                      className="flex w-full items-center justify-center gap-2 rounded-full border border-ink/15 bg-white py-2.5 px-4 text-xs font-semibold text-ink/70 shadow-sm transition-colors hover:bg-cream-50"
+                    >
+                      <span>View in My Bookings &rarr;</span>
+                    </Link>
                   </div>
-                  <div>
-                    <span className="text-gray-500">Attendee:</span>{' '}
-                    <span className="text-gray-900">
-                      {confirmedBooking.userName ||
-                        `${user?.firstName || ''} ${user?.lastName || ''}`.trim() ||
-                        'Registered Attendee'}
+                </div>
+              )}
+
+              {/* Active Hold */}
+              {activeHold && !confirmedBooking && (
+                <div className="rounded-3xl border border-accent/25 bg-white p-6 shadow-soft sm:p-7">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="eyebrow eyebrow-dot text-accent">Active Seat Hold</span>
+                    <span className="rounded-full border border-accent/20 bg-accent-50 px-2.5 py-0.5 text-[11px] font-semibold text-accent-700">
+                      {activeHold.quantity} {activeHold.quantity === 1 ? 'Seat' : 'Seats'}
                     </span>
                   </div>
-                </div>
 
-                <div className="space-y-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowTicketModal(true)}
-                    className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-bold shadow-xs transition-colors"
-                  >
-                    <Ticket className="w-4 h-4 text-[#E11D48]" />
-                    <span>View Digital Ticket Pass</span>
-                  </button>
-
-                  <Link
-                    to="/bookings"
-                    className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg text-xs font-semibold shadow-2xs transition-colors"
-                  >
-                    <span>View in My Bookings &rarr;</span>
-                  </Link>
-                </div>
-              </div>
-            )}
-
-            {/* Active Hold Box */}
-            {activeHold && !confirmedBooking && (
-              <div className="bg-white border border-[#E11D48]/30 rounded-2xl p-6 shadow-sm space-y-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#E11D48] flex items-center gap-1.5">
-                    <ShieldCheck className="w-4 h-4 text-[#E11D48]" />
-                    Active Seat Hold
-                  </span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 font-semibold">
-                    {activeHold.quantity} {activeHold.quantity === 1 ? 'Seat' : 'Seats'}
-                  </span>
-                </div>
-
-                {/* TTL Countdown */}
-                <CountdownTimer
-                  expiresAt={activeHold.expiresAt}
-                  onExpired={handleHoldExpired}
-                />
-
-                <div className="bg-[#F8FAFC] p-3.5 rounded-xl border border-gray-200 text-xs text-gray-600 space-y-1.5 font-mono">
-                  <div>
-                    <span className="font-sans font-semibold text-gray-700">Hold Ref:</span>{' '}
-                    <span className="text-[11px] text-gray-500">{activeHold.holdReference}</span>
+                  <div className="mt-4">
+                    <CountdownTimer expiresAt={activeHold.expiresAt} onExpired={handleHoldExpired} />
                   </div>
-                  <div>
-                    <span className="font-sans font-semibold text-gray-700">Idempotency Key:</span>{' '}
-                    <span className="text-[11px] text-gray-500 truncate block">{idempotencyKeyRef.current}</span>
-                  </div>
-                </div>
 
-                {confirmationError && (
-                  <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <div className="mt-4 space-y-1.5 rounded-2xl border border-ink/10 bg-cream-50 p-3.5 font-mono text-xs text-ink/50">
                     <div>
-                      <span className="font-semibold">Confirmation Issue:</span>
-                      <p className="mt-0.5">{confirmationError}</p>
+                      <span className="font-sans font-semibold text-ink/65">Hold Ref:</span>{' '}
+                      <span className="text-[11px]">{activeHold.holdReference}</span>
+                    </div>
+                    <div>
+                      <span className="font-sans font-semibold text-ink/65">
+                        Idempotency Key:
+                      </span>{' '}
+                      <span className="block truncate text-[11px]">
+                        {idempotencyKeyRef.current}
+                      </span>
                     </div>
                   </div>
-                )}
 
-                <div className="space-y-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={handleConfirmHold}
-                    disabled={isConfirming}
-                    className="w-full py-3 px-4 bg-gray-900 hover:bg-black text-white font-bold rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
-                  >
-                    {isConfirming ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Confirming Booking...</span>
-                      </>
-                    ) : (
-                      <>
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        <span>Confirm & Book Seats Now</span>
-                      </>
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowCancelHoldModal(true)}
-                    disabled={isConfirming}
-                    className="w-full py-2.5 px-4 border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-lg text-xs transition-colors shadow-xs"
-                  >
-                    Release / Cancel Hold
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* New Hold Reservation Form */}
-            {!activeHold && !confirmedBooking && (
-              <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-7 shadow-xs">
-                <div className="mb-5">
-                  <h2 className="text-xl font-bold text-gray-900 tracking-tight">Reserve Your Seats</h2>
-                  <p className="text-xs sm:text-sm text-gray-500 mt-1 leading-relaxed">
-                    Seats are temporarily held for 2 minutes while you complete your booking.
-                  </p>
-                </div>
-
-                {holdError && (
-                  <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-800 text-xs flex items-start gap-2">
-                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
-                    <span>{holdError}</span>
-                  </div>
-                )}
-
-                {isSoldOut ? (
-                  <div className="p-5 bg-gray-50 border border-gray-200 rounded-xl text-center text-gray-600 text-sm font-medium">
-                    This event is currently completely sold out.
-                  </div>
-                ) : (
-                  <form onSubmit={handleCreateHold} className="space-y-5">
-                    <div>
-                      <div className="flex justify-between items-center mb-1.5">
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">
-                          Number of Seats
-                        </label>
-                        <span className="text-xs text-gray-500">
-                          {event.inventory.availableSeats} available
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <input
-                          type="number"
-                          min={1}
-                          max={Math.min(10, event.inventory.availableSeats)}
-                          value={quantity}
-                          onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                          className="w-24 px-3 py-2.5 border border-gray-300 rounded-lg text-center font-bold text-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] shadow-xs"
-                        />
-                        <span className="text-xs text-gray-500 leading-normal">
-                          Max {Math.min(10, event.inventory.availableSeats)} seats per reservation
-                        </span>
+                  {confirmationError && (
+                    <div className="mt-4 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div>
+                        <span className="font-semibold">Confirmation Issue:</span>
+                        <p className="mt-0.5">{confirmationError}</p>
                       </div>
                     </div>
+                  )}
 
+                  <div className="mt-5 space-y-2.5">
                     <button
-                      type="submit"
-                      disabled={isHolding || isSoldOut}
-                      className="w-full py-3 px-4 bg-gray-900 hover:bg-black text-white font-bold rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-50 text-sm"
+                      type="button"
+                      onClick={handleConfirmHold}
+                      disabled={isConfirming}
+                      className="flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 px-4 text-sm font-bold text-white shadow-[0_18px_40px_-20px_rgba(225,29,72,0.9)] transition-colors hover:bg-accent-700 disabled:opacity-50"
                     >
-                      {isHolding ? (
+                      {isConfirming ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin" />
-                          <span>Holding Seats...</span>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          <span>Confirming Booking...</span>
                         </>
                       ) : (
                         <>
-                          <Ticket className="w-4 h-4 text-[#E11D48]" />
-                          <span>Hold {quantity} Seat{quantity > 1 ? 's' : ''} (2 min TTL)</span>
+                          <CheckCircle2 className="h-4 w-4" />
+                          <span>Confirm &amp; Book Seats Now</span>
                         </>
                       )}
                     </button>
 
-                    <p className="text-[11px] text-gray-400 text-center leading-normal">
-                      {isAuthenticated
-                        ? 'Holding seats temporarily locks inventory. Unconfirmed holds automatically expire.'
-                        : 'You will be redirected to sign in to hold seats.'}
-                    </p>
-                  </form>
-                )}
+                    <button
+                      type="button"
+                      onClick={() => setShowCancelHoldModal(true)}
+                      disabled={isConfirming}
+                      className="w-full rounded-full border border-ink/15 bg-white py-2.5 px-4 text-xs font-medium text-ink/60 shadow-sm transition-colors hover:bg-cream-50"
+                    >
+                      Release / Cancel Hold
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Reservation Form */}
+              {!activeHold && !confirmedBooking && (
+                <div className="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-soft">
+                  <div className="border-b border-ink/10 bg-cream-50 p-6 sm:p-7">
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <div className="eyebrow eyebrow-dot text-accent">Reservations</div>
+                        <h2 className="mt-2 font-display text-3xl leading-tight tracking-tight text-ink">
+                          Reserve your seats
+                        </h2>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/35">
+                          Admission
+                        </p>
+                        <p className="font-display text-2xl text-emerald-600">Free</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-5">
+                      <div className="flex items-center justify-between text-[10px] font-semibold uppercase tracking-[0.14em] text-ink/40">
+                        <span>{available} of {capacity} seats available</span>
+                        <span>{Math.round(reservedPercent)}% reserved</span>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-cream-200">
+                        <div
+                          className="h-full rounded-full bg-ink transition-all duration-500"
+                          style={{
+                            width: `${Math.min(100, Math.max(0, reservedPercent))}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-6 sm:p-7">
+                    {holdError && (
+                      <div className="mb-5 flex items-start gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{holdError}</span>
+                      </div>
+                    )}
+
+                    {isSoldOut ? (
+                      <div className="rounded-2xl border border-ink/10 bg-cream-50 p-5 text-center text-sm font-medium text-ink/60">
+                        This event is currently completely sold out.
+                      </div>
+                    ) : (
+                      <form onSubmit={handleCreateHold} className="space-y-5">
+                        <div>
+                          <div className="mb-2 flex items-center justify-between">
+                            <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
+                              Number of Seats
+                            </label>
+                            <span className="text-[11px] text-ink/40">
+                              Max {maxSeats} per reservation
+                            </span>
+                          </div>
+
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(quantity - 1)}
+                              disabled={quantity <= 1}
+                              aria-label="Decrease seats"
+                              className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-white text-ink/60 transition-colors hover:bg-cream-50 disabled:opacity-35"
+                            >
+                              <Minus className="h-4 w-4" />
+                            </button>
+
+                            <input
+                              type="number"
+                              min={1}
+                              max={maxSeats}
+                              value={quantity}
+                              onChange={(e) =>
+                                updateQuantity(parseInt(e.target.value) || 1)
+                              }
+                              className="h-11 w-20 rounded-xl border border-ink/10 bg-cream-50 text-center text-lg font-bold text-ink shadow-sm focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10"
+                            />
+
+                            <button
+                              type="button"
+                              onClick={() => updateQuantity(quantity + 1)}
+                              disabled={quantity >= maxSeats}
+                              aria-label="Increase seats"
+                              className="flex h-11 w-11 items-center justify-center rounded-full border border-ink/15 bg-white text-ink/60 transition-colors hover:bg-cream-50 disabled:opacity-35"
+                            >
+                              <Plus className="h-4 w-4" />
+                            </button>
+
+                            <span className="ml-1 text-xs text-ink/45">
+                              seat{quantity > 1 ? 's' : ''}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          type="submit"
+                          disabled={isHolding || isSoldOut}
+                          className="flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3.5 px-4 text-sm font-bold text-cream shadow-sm transition-colors hover:bg-ink-700 disabled:opacity-50"
+                        >
+                          {isHolding ? (
+                            <>
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <span>Holding Seats...</span>
+                            </>
+                          ) : (
+                            <>
+                              <Ticket className="h-4 w-4 text-accent" />
+                              <span>
+                                Hold {quantity} Seat{quantity > 1 ? 's' : ''} &middot; 2 min
+                              </span>
+                            </>
+                          )}
+                        </button>
+
+                        <div className="space-y-2.5 rounded-2xl border border-ink/10 bg-cream-50 p-4">
+                          <div className="flex items-start gap-2.5 text-[11px] text-ink/55">
+                            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                            <span>Ownership verified server-side for every hold and booking.</span>
+                          </div>
+                          <div className="flex items-start gap-2.5 text-[11px] text-ink/55">
+                            <Timer className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+                            <span>Seats are held for 2 minutes, then released automatically.</span>
+                          </div>
+                          <div className="flex items-start gap-2.5 text-[11px] text-ink/55">
+                            <LockKeyhole className="mt-0.5 h-4 w-4 shrink-0 text-indigo-400" />
+                            <span>Idempotent confirmation prevents duplicate bookings.</span>
+                          </div>
+                        </div>
+
+                        <p className="text-center text-[11px] leading-relaxed text-ink/35">
+                          {isAuthenticated
+                            ? 'Holding seats temporarily locks inventory. Unconfirmed holds automatically expire.'
+                            : 'You will be redirected to sign in to hold seats.'}
+                        </p>
+                      </form>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* Trust footnote */}
+              <div className="flex items-center justify-between rounded-2xl border border-ink/10 bg-white/60 px-4 py-3 text-[11px] text-ink/45">
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                  Zero oversell guarantee
+                </span>
+                <Link
+                  to="/events"
+                  className="inline-flex items-center gap-1 font-semibold text-ink/60 transition-colors hover:text-accent"
+                >
+                  All events
+                  <ArrowUpRight className="h-3 w-3" />
+                </Link>
               </div>
-            )}
-          </div>
+            </div>
+          </aside>
         </div>
       </div>
 

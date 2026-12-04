@@ -58,28 +58,25 @@ export const LoginPage: React.FC = () => {
       }}
     >
       {/* Brand Eyebrow (for test and clarity) */}
-      <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E11D48] mb-4">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48]" />
-        Sign in to EventFlow
-      </div>
+      <div className="eyebrow eyebrow-dot mb-5 text-accent">Sign in to EventFlow</div>
 
       {sessionExpired && (
-        <div className="mb-5 p-3.5 bg-amber-50 border border-amber-200 text-amber-800 text-xs sm:text-sm rounded-xl flex items-center gap-2.5">
-          <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+        <div className="mb-5 flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-800 sm:text-sm">
+          <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
           <span>Your session has expired. Please log in again to continue.</span>
         </div>
       )}
 
       {errorMessage && (
-        <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm rounded-xl flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#E11D48]" />
+        <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 sm:text-sm">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
             Email Address
           </label>
           <input
@@ -88,13 +85,13 @@ export const LoginPage: React.FC = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="user@example.com"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] text-sm shadow-xs transition-colors"
+            className="w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink shadow-sm transition-colors placeholder:text-ink/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10"
           />
         </div>
 
         <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
               Password
             </label>
           </div>
@@ -105,15 +102,15 @@ export const LoginPage: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] text-sm shadow-xs transition-colors"
+              className="w-full rounded-xl border border-ink/10 bg-white px-4 py-3 pr-11 text-sm text-ink shadow-sm transition-colors placeholder:text-ink/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/35 transition-colors hover:text-ink"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
         </div>
@@ -121,11 +118,11 @@ export const LoginPage: React.FC = () => {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full mt-2 py-2.5 px-4 bg-gray-900 hover:bg-black text-white font-semibold rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-60 text-sm"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 px-4 text-sm font-semibold text-cream shadow-sm transition-colors hover:bg-ink-700 disabled:opacity-60"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               <span>Signing in...</span>
             </>
           ) : (
@@ -133,6 +130,16 @@ export const LoginPage: React.FC = () => {
           )}
         </button>
       </form>
+
+      <div className="mt-6 rounded-2xl border border-ink/10 bg-white/60 p-4">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/40">
+          Demo credentials
+        </p>
+        <div className="mt-2 space-y-1 font-mono text-[11px] text-ink/60">
+          <p>organizer@eventflow.com &middot; Password123!</p>
+          <p>user@eventflow.com &middot; Password123!</p>
+        </div>
+      </div>
     </AuthLayout>
   );
 };

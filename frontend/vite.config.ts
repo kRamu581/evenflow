@@ -13,6 +13,17 @@ export default defineConfig({
       },
     },
   },
+  // Local production preview proxies to a backend. Override with
+  // PREVIEW_API_TARGET when reviewing against a deployed environment.
+  preview: {
+    port: 4173,
+    proxy: {
+      '/api': {
+        target: process.env.PREVIEW_API_TARGET || 'http://localhost:8080',
+        changeOrigin: true,
+      },
+    },
+  },
   test: {
     globals: true,
     environment: 'jsdom',

@@ -19,7 +19,7 @@ function App() {
     <Router>
       <ToastProvider>
         <AuthProvider>
-          <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-rose-500 selection:text-white">
+          <div className="flex min-h-screen flex-col bg-cream text-ink selection:bg-accent selection:text-white">
             <Navbar />
             <main className="flex-1">
               <Routes>

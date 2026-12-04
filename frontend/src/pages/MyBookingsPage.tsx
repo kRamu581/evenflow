@@ -6,19 +6,21 @@ import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { EventTicketModal } from '../components/EventTicketModal';
+import { getEventImageUrl } from '../utils/eventImages';
 import {
-  Ticket,
-  Calendar,
-  MapPin,
-  Clock,
   AlertCircle,
-  Loader2,
-  CheckCircle2,
-  XCircle,
-  ExternalLink,
+  ArrowUpRight,
   Ban,
-  RefreshCw,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Loader2,
+  MapPin,
   QrCode,
+  RefreshCw,
+  Ticket,
+  XCircle,
 } from 'lucide-react';
 
 export const MyBookingsPage: React.FC = () => {
@@ -68,6 +70,10 @@ export const MyBookingsPage: React.FC = () => {
   // A confirmed hold is already shown below as a booking, so only show the
   // holds that are still actionable or that ended without becoming a booking.
   const visibleHolds = holds.filter((hold) => hold.status !== 'CONFIRMED');
+
+  const confirmedBookings = bookings.filter((booking) => booking.status === 'CONFIRMED');
+  const confirmedSeats = confirmedBookings.reduce((sum, booking) => sum + booking.quantity, 0);
+  const activeHolds = visibleHolds.filter((hold) => hold.status === 'ACTIVE');
 
   const getRemainingSeconds = (hold: HoldResponse) => {
     if (hold.status !== 'ACTIVE') return 0;
@@ -123,72 +129,97 @@ export const MyBookingsPage: React.FC = () => {
   };
 
   return (
-    <div className="bg-white min-h-[calc(100vh-4rem)] pb-16">
-      {/* Top Page Header */}
-      <div className="border-b border-gray-100 bg-[#F8FAFC]/60">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E11D48] mb-2.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48]" />
-                RESERVATIONS
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight leading-tight">
+    <div className="min-h-[calc(100vh-4rem)] bg-cream pb-20">
+      {/* Page Header */}
+      <section className="relative overflow-hidden border-b border-ink/10 bg-cream-100/70">
+        <div className="pointer-events-none absolute inset-0 bg-grid-ink opacity-40" />
+        <div className="container-page relative py-12 sm:py-16">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-2xl">
+              <div className="eyebrow eyebrow-dot text-accent">Reservations</div>
+              <h1 className="mt-4 font-display text-5xl leading-[1.02] tracking-tight text-ink sm:text-6xl">
                 My Bookings
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl">
-                Review your confirmed event tickets, access your digital passes, and manage reservations.
+              <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink/60 sm:text-base">
+                Review your confirmed event tickets, access your digital passes, and manage
+                reservations.
               </p>
             </div>
 
             <Link
               to="/events"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 hover:bg-black text-white text-xs sm:text-sm font-semibold rounded-lg shadow-xs transition-colors self-start md:self-auto"
+              className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-ink px-5 py-3 text-xs font-semibold text-cream transition-colors hover:bg-ink-700 md:self-auto"
             >
-              <span>Explore More Events &rarr;</span>
+              <span>Explore More Events</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* Main Content Area */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        {/* Loading State */}
+      {/* Main Content */}
+      <div className="container-page py-10 sm:py-12">
+        {/* Loading */}
         {isLoading && (
-          <div className="min-h-[300px] flex flex-col items-center justify-center gap-3">
-            <Loader2 className="w-8 h-8 animate-spin text-[#E11D48]" />
-            <p className="text-sm font-medium text-gray-500">Loading your reservations...</p>
+          <div className="flex min-h-[300px] flex-col items-center justify-center gap-3">
+            <Loader2 className="h-8 w-8 animate-spin text-accent" />
+            <p className="text-sm font-medium text-ink/45">Loading your reservations...</p>
           </div>
         )}
 
-        {/* Error State */}
+        {/* Error */}
         {!isLoading && errorMessage && (
-          <div className="p-8 bg-rose-50/70 border border-rose-200 rounded-2xl text-center max-w-lg mx-auto shadow-xs">
-            <div className="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center mx-auto mb-3 text-[#E11D48]">
-              <AlertCircle className="w-6 h-6" />
+          <div className="mx-auto max-w-lg rounded-3xl border border-rose-200 bg-rose-50/70 p-8 text-center shadow-sm">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-accent">
+              <AlertCircle className="h-6 w-6" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 tracking-tight mb-1">Failed to load reservations</h3>
-            <p className="text-sm text-gray-600 mb-6 leading-relaxed">{errorMessage}</p>
+            <h3 className="text-lg font-bold tracking-tight text-ink">
+              Failed to load reservations
+            </h3>
+            <p className="mb-6 mt-1 text-sm leading-relaxed text-ink/60">{errorMessage}</p>
             <button
               onClick={fetchReservations}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-semibold transition-colors shadow-xs"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-ink-700"
             >
-              <RefreshCw className="w-4 h-4" />
+              <RefreshCw className="h-4 w-4" />
               Retry
             </button>
+          </div>
+        )}
+
+        {/* Stats */}
+        {!isLoading && !errorMessage && (
+          <div className="mb-10 grid grid-cols-2 gap-4 sm:grid-cols-3">
+            <div className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/40">
+                Confirmed bookings
+              </p>
+              <p className="mt-1.5 font-display text-4xl text-ink">{confirmedBookings.length}</p>
+            </div>
+            <div className="rounded-3xl border border-ink/10 bg-white p-5 shadow-sm">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/40">
+                Seats secured
+              </p>
+              <p className="mt-1.5 font-display text-4xl text-emerald-600">{confirmedSeats}</p>
+            </div>
+            <div className="col-span-2 rounded-3xl border border-ink/10 bg-white p-5 shadow-sm sm:col-span-1">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink/40">
+                Active holds
+              </p>
+              <p className="mt-1.5 font-display text-4xl text-amber-500">{activeHolds.length}</p>
+            </div>
           </div>
         )}
 
         {/* Active / Recent Holds */}
         {!isLoading && !errorMessage && visibleHolds.length > 0 && (
           <div className="mb-10">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
-              <div>
-                <h2 className="text-xl font-bold text-gray-900 tracking-tight">Seat Holds</h2>
-                <p className="text-sm text-gray-600 mt-1">
-                  Holds are temporary. Complete the booking before the timer runs out, or release the seats early.
-                </p>
-              </div>
+            <div className="mb-5">
+              <h2 className="font-display text-3xl tracking-tight text-ink">Seat Holds</h2>
+              <p className="mt-1 text-sm text-ink/55">
+                Holds are temporary. Complete the booking before the timer runs out, or release
+                the seats early.
+              </p>
             </div>
 
             <div className="space-y-3">
@@ -200,45 +231,46 @@ export const MyBookingsPage: React.FC = () => {
                 return (
                   <div
                     key={hold.id}
-                    className={`rounded-2xl p-5 sm:p-6 border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+                    className={`flex flex-col justify-between gap-5 rounded-3xl border p-5 shadow-sm sm:p-6 md:flex-row md:items-center ${
                       isActive
-                        ? 'bg-amber-50/50 border-amber-200'
-                        : 'bg-white border-gray-200/90'
+                        ? 'border-amber-200 bg-amber-50/60'
+                        : 'border-ink/10 bg-white'
                     }`}
                   >
-                    <div className="space-y-2 min-w-0">
+                    <div className="min-w-0 space-y-2">
                       <div className="flex flex-wrap items-center gap-3">
                         <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold tracking-[0.1em] ${
                             isActive
-                              ? 'bg-amber-100 text-amber-800 border-amber-300'
+                              ? 'border-amber-300 bg-amber-100 text-amber-800'
                               : isExpired
-                                ? 'bg-gray-100 text-gray-600 border-gray-200'
-                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                                ? 'border-ink/10 bg-cream-100 text-ink/50'
+                                : 'border-rose-200 bg-rose-50 text-rose-700'
                           }`}
                         >
-                          <Clock className="w-3.5 h-3.5" />
+                          <Clock className="h-3.5 w-3.5" />
                           {isActive ? 'ON HOLD' : hold.status}
                         </span>
-                        <span className="font-mono text-xs text-gray-400">
-                          Ref: <span className="font-bold text-gray-800">{hold.holdReference}</span>
+                        <span className="font-mono text-[11px] text-ink/40">
+                          Ref:{' '}
+                          <span className="font-bold text-ink/75">{hold.holdReference}</span>
                         </span>
                       </div>
 
-                      <h3 className="text-lg font-bold text-gray-900 tracking-tight leading-snug truncate">
+                      <h3 className="truncate font-display text-2xl leading-snug tracking-tight text-ink">
                         {hold.eventTitle}
                       </h3>
 
-                      <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600">
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-ink/55">
                         <div className="flex items-center gap-1.5">
-                          <Ticket className="w-4 h-4 text-[#E11D48]" />
-                          <span className="font-semibold text-gray-900">
+                          <Ticket className="h-4 w-4 text-accent" />
+                          <span className="font-semibold text-ink">
                             {hold.quantity} Seat{hold.quantity > 1 ? 's' : ''}
                           </span>
                         </div>
                         {isActive ? (
                           <div className="flex items-center gap-1.5 font-semibold text-amber-800">
-                            <Clock className="w-4 h-4" />
+                            <Clock className="h-4 w-4" />
                             <span>
                               {remainingSeconds > 0
                                 ? `Expires in ${formatRemaining(remainingSeconds)}`
@@ -246,29 +278,29 @@ export const MyBookingsPage: React.FC = () => {
                             </span>
                           </div>
                         ) : (
-                          <div className="flex items-center gap-1.5 text-gray-400">
-                            <Clock className="w-4 h-4" />
+                          <div className="flex items-center gap-1.5 text-ink/35">
+                            <Clock className="h-4 w-4" />
                             <span>{formatDate(hold.expiresAt)}</span>
                           </div>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-4 md:pt-0">
+                    <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4 md:border-t-0 md:pt-0">
                       {isActive && (
                         <>
                           <Link
                             to={`/events/${hold.eventId}`}
-                            className="px-4 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                            className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream shadow-sm transition-colors hover:bg-ink-700"
                           >
-                            <ExternalLink className="w-3.5 h-3.5 text-[#E11D48]" />
+                            <ExternalLink className="h-3.5 w-3.5 text-accent" />
                             <span>Complete Booking</span>
                           </Link>
                           <button
                             onClick={() => setSelectedHold(hold)}
-                            className="px-3.5 py-2.5 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/15 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink/65 transition-colors hover:bg-cream-50"
                           >
-                            <Ban className="w-3.5 h-3.5" />
+                            <Ban className="h-3.5 w-3.5" />
                             <span>Release Seats</span>
                           </button>
                         </>
@@ -276,9 +308,9 @@ export const MyBookingsPage: React.FC = () => {
                       {!isActive && (
                         <Link
                           to={`/events/${hold.eventId}`}
-                          className="p-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink/55 transition-colors hover:bg-cream-50"
                         >
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="h-3.5 w-3.5" />
                           <span>View Event</span>
                         </Link>
                       )}
@@ -292,17 +324,18 @@ export const MyBookingsPage: React.FC = () => {
 
         {/* Empty State */}
         {!isLoading && !errorMessage && bookings.length === 0 && visibleHolds.length === 0 && (
-          <div className="py-16 px-6 text-center bg-white border border-gray-200 rounded-2xl max-w-lg mx-auto shadow-xs">
-            <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-200/80 flex items-center justify-center mx-auto mb-4 text-gray-400">
-              <Ticket className="w-6 h-6" />
+          <div className="mx-auto max-w-lg rounded-3xl border border-ink/10 bg-white px-6 py-16 text-center shadow-sm">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-cream-100 text-ink/40">
+              <Ticket className="h-6 w-6" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 tracking-tight mb-1.5">No Bookings Yet</h3>
-            <p className="text-sm text-gray-600 max-w-sm mx-auto leading-relaxed mb-6">
-              You haven't reserved any event tickets yet. Explore upcoming summits, conferences, and workshops to secure your seats.
+            <h3 className="text-lg font-bold tracking-tight text-ink">No Bookings Yet</h3>
+            <p className="mx-auto mb-6 mt-1.5 max-w-sm text-sm leading-relaxed text-ink/60">
+              You haven't reserved any event tickets yet. Explore upcoming summits, conferences,
+              and workshops to secure your seats.
             </p>
             <Link
               to="/events"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-semibold transition-colors shadow-xs"
+              className="inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 text-sm font-semibold text-cream transition-colors hover:bg-ink-700"
             >
               Discover Events
             </Link>
@@ -311,102 +344,129 @@ export const MyBookingsPage: React.FC = () => {
 
         {/* Bookings List */}
         {!isLoading && !errorMessage && bookings.length > 0 && (
-          <div className="space-y-4">
-            {bookings.map((booking) => {
-              const isConfirmed = booking.status === 'CONFIRMED';
-              return (
-                <div
-                  key={booking.id}
-                  className="bg-white border border-gray-200/90 rounded-2xl p-6 shadow-xs hover:shadow-sm transition-all flex flex-col md:flex-row md:items-center justify-between gap-6"
-                >
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
-                          isConfirmed
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-gray-100 text-gray-600 border border-gray-200'
-                        }`}
-                      >
-                        {isConfirmed ? (
-                          <>
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                            CONFIRMED
-                          </>
-                        ) : (
-                          <>
-                            <XCircle className="w-3.5 h-3.5 text-gray-400" />
-                            CANCELLED
-                          </>
-                        )}
-                      </span>
-                      <span className="font-mono text-xs text-gray-400">
-                        Ref: <span className="font-bold text-gray-800">{booking.bookingReference}</span>
-                      </span>
-                    </div>
+          <div>
+            <div className="mb-5">
+              <h2 className="font-display text-3xl tracking-tight text-ink">Confirmed Tickets</h2>
+              <p className="mt-1 text-sm text-ink/55">
+                Your digital passes are ready. Present the QR code at the entrance.
+              </p>
+            </div>
 
-                    <h3 className="text-xl font-bold text-gray-900 tracking-tight leading-snug">
-                      {booking.eventTitle}
-                    </h3>
+            <div className="space-y-4">
+              {bookings.map((booking) => {
+                const isConfirmed = booking.status === 'CONFIRMED';
 
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600 pt-1">
-                      <div className="flex items-center gap-1.5">
-                        <Ticket className="w-4 h-4 text-[#E11D48]" />
-                        <span className="font-semibold text-gray-900">
-                          {booking.quantity} Seat{booking.quantity > 1 ? 's' : ''}
+                return (
+                  <article
+                    key={booking.id}
+                    className="overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-sm transition-shadow hover:shadow-soft"
+                  >
+                    <div className="flex flex-col sm:flex-row">
+                      {/* Image / status rail */}
+                      <div className="relative h-36 shrink-0 sm:h-auto sm:w-44">
+                        <img
+                          src={getEventImageUrl(booking.eventTitle, booking.eventId)}
+                          alt={booking.eventTitle}
+                          className="absolute inset-0 h-full w-full object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-ink/20 to-transparent" />
+                        <span
+                          className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold tracking-[0.1em] shadow-sm ${
+                            isConfirmed
+                              ? 'bg-emerald-500 text-white'
+                              : 'bg-ink/70 text-cream/80 backdrop-blur'
+                          }`}
+                        >
+                          {isConfirmed ? (
+                            <>
+                              <CheckCircle2 className="h-3.5 w-3.5" />
+                              CONFIRMED
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="h-3.5 w-3.5" />
+                              CANCELLED
+                            </>
+                          )}
                         </span>
                       </div>
-                      {booking.eventStartTime && (
-                        <div className="flex items-center gap-1.5">
-                          <Calendar className="w-4 h-4 text-gray-400" />
-                          <span>{formatDate(booking.eventStartTime)}</span>
+
+                      {/* Content */}
+                      <div className="flex flex-1 flex-col justify-between gap-5 p-6">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-3">
+                            <span className="font-mono text-[11px] text-ink/40">
+                              Ref:{' '}
+                              <span className="font-bold text-ink/75">
+                                {booking.bookingReference}
+                              </span>
+                            </span>
+                            <span className="text-ink/15">|</span>
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-ink/55">
+                              <Ticket className="h-3.5 w-3.5 text-accent" />
+                              {booking.quantity} Seat{booking.quantity > 1 ? 's' : ''}
+                            </span>
+                          </div>
+
+                          <h3 className="mt-2 font-display text-2xl leading-tight tracking-tight text-ink">
+                            {booking.eventTitle}
+                          </h3>
+
+                          <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-ink/55">
+                            {booking.eventStartTime && (
+                              <span className="inline-flex items-center gap-1.5">
+                                <Calendar className="h-4 w-4 text-ink/30" />
+                                {formatDate(booking.eventStartTime)}
+                              </span>
+                            )}
+                            {booking.eventVenue && (
+                              <span className="inline-flex items-center gap-1.5">
+                                <MapPin className="h-4 w-4 text-ink/30" />
+                                <span className="max-w-xs truncate">{booking.eventVenue}</span>
+                              </span>
+                            )}
+                            <span className="inline-flex items-center gap-1.5 text-ink/35">
+                              <Clock className="h-4 w-4" />
+                              Booked {formatDate(booking.createdAt)}
+                            </span>
+                          </div>
                         </div>
-                      )}
-                      {booking.eventVenue && (
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="w-4 h-4 text-gray-400" />
-                          <span className="truncate max-w-xs">{booking.eventVenue}</span>
+
+                        <div className="flex flex-wrap items-center gap-2 border-t border-ink/10 pt-4">
+                          {isConfirmed && (
+                            <button
+                              onClick={() => setTicketBooking(booking)}
+                              className="inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-cream shadow-sm transition-colors hover:bg-ink-700"
+                            >
+                              <QrCode className="h-3.5 w-3.5 text-accent" />
+                              <span>View Ticket</span>
+                            </button>
+                          )}
+
+                          <Link
+                            to={`/events/${booking.eventId}`}
+                            className="inline-flex items-center gap-1.5 rounded-full border border-ink/10 bg-white px-3.5 py-2.5 text-xs font-semibold text-ink/55 transition-colors hover:bg-cream-50"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>View Event</span>
+                          </Link>
+
+                          {isConfirmed && (
+                            <button
+                              onClick={() => setSelectedBooking(booking)}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-100"
+                            >
+                              <Ban className="h-3.5 w-3.5" />
+                              <span>Cancel Booking</span>
+                            </button>
+                          )}
                         </div>
-                      )}
-                      <div className="flex items-center gap-1.5 text-gray-400">
-                        <Clock className="w-4 h-4" />
-                        <span>Booked {formatDate(booking.createdAt)}</span>
                       </div>
                     </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-4 md:pt-0">
-                    {isConfirmed && (
-                      <button
-                        onClick={() => setTicketBooking(booking)}
-                        className="px-4 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
-                      >
-                        <QrCode className="w-3.5 h-3.5 text-[#E11D48]" />
-                        <span>View Ticket</span>
-                      </button>
-                    )}
-
-                    <Link
-                      to={`/events/${booking.eventId}`}
-                      className="p-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span>View Event</span>
-                    </Link>
-
-                    {isConfirmed && (
-                      <button
-                        onClick={() => setSelectedBooking(booking)}
-                        className="px-3.5 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
-                      >
-                        <Ban className="w-3.5 h-3.5" />
-                        <span>Cancel Booking</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

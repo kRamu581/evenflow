@@ -1,102 +1,140 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ShieldCheck } from 'lucide-react';
+import { Link, useLocation } from 'react-router-dom';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 
 export const Footer: React.FC = () => {
+  const { pathname } = useLocation();
+  const hideOrganizerLink = pathname === '/register';
+
   return (
-    <footer className="bg-[#111827] text-gray-400 text-xs border-t border-gray-800">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
-          {/* Brand Column */}
-          <div className="lg:col-span-2 space-y-3">
-            <Link to="/" className="inline-flex items-center gap-2">
+    <footer className="bg-ink text-cream/65">
+      <div className="container-page">
+        <div className="grid gap-12 py-16 lg:grid-cols-12 lg:py-20">
+          {/* Brand & CTA */}
+          <div className="lg:col-span-5">
+            <Link to="/" className="inline-flex items-center gap-2" aria-label="EventFlow home">
               <img
                 src="/eventflow-logo.png"
                 alt="EventFlow"
-                className="h-6 w-auto object-contain brightness-0 invert"
+                className="h-7 w-auto object-contain brightness-0 invert"
               />
             </Link>
 
-            <p className="text-gray-400 max-w-sm leading-relaxed text-xs">
-              A modern, concurrency-safe event reservation platform. Real-time availability, automatic expired hold cleanup, and guaranteed seat integrity.
+            <p className="mt-7 max-w-md font-display text-4xl leading-[1.05] text-cream sm:text-5xl">
+              Great events start with a great seat.
             </p>
 
-            <p className="text-gray-500 pt-1 text-[11px]">
-              Hyderabad Innovation Corridor &bull; support@eventflow.com
+            <p className="mt-5 max-w-sm text-sm leading-relaxed text-cream/55">
+              A concurrency-safe reservation platform with real-time availability, automatic
+              hold expiry, and guaranteed seat integrity.
             </p>
+
+            <Link
+              to="/events"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3 text-xs font-semibold text-white transition-colors hover:bg-accent-700"
+            >
+              Explore events
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
-          {/* Column 1: Explore */}
-          <div className="space-y-2.5">
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-gray-200">Events</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/events" className="hover:text-white transition-colors">Browse Events</Link>
-              </li>
-              <li>
-                <Link to="/calendar" className="hover:text-white transition-colors">Calendar</Link>
-              </li>
-              <li>
-                <Link to="/events" className="hover:text-white transition-colors">Summits & Keynotes</Link>
-              </li>
-              <li>
-                <Link to="/events" className="hover:text-white transition-colors">Technical Workshops</Link>
-              </li>
-            </ul>
-          </div>
+          {/* Columns */}
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
+            <div>
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/90">
+                Events
+              </h4>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li>
+                  <Link to="/events" className="transition-colors hover:text-cream">
+                    Browse Events
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/calendar" className="transition-colors hover:text-cream">
+                    Calendar
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/events" className="transition-colors hover:text-cream">
+                    Summits &amp; Keynotes
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/events" className="transition-colors hover:text-cream">
+                    Technical Workshops
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-          {/* Column 2: Platform */}
-          <div className="space-y-2.5">
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-gray-200">Platform</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/login" className="hover:text-white transition-colors">Sign In</Link>
-              </li>
-              <li>
-                <Link to="/register" className="hover:text-white transition-colors">Create Account</Link>
-              </li>
-              <li>
-                <Link to="/organizer" className="hover:text-white transition-colors">Organizer Portal</Link>
-              </li>
-              <li>
-                <Link to="/bookings" className="hover:text-white transition-colors">My Reservations</Link>
-              </li>
-            </ul>
-          </div>
+            <div>
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/90">
+                Platform
+              </h4>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li>
+                  <Link to="/login" className="transition-colors hover:text-cream">
+                    Sign In
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/register" className="transition-colors hover:text-cream">
+                    Create Account
+                  </Link>
+                </li>
+                {!hideOrganizerLink && (
+                  <li>
+                    <Link to="/organizer" className="transition-colors hover:text-cream">
+                      Organizer Portal
+                    </Link>
+                  </li>
+                )}
+                <li>
+                  <Link to="/bookings" className="transition-colors hover:text-cream">
+                    My Reservations
+                  </Link>
+                </li>
+              </ul>
+            </div>
 
-          {/* Column 3: Guarantees */}
-          <div className="space-y-2.5">
-            <h4 className="text-[11px] font-semibold uppercase tracking-wider text-gray-200">Guarantees</h4>
-            <ul className="space-y-2 text-gray-400">
-              <li className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Zero Overselling (G1)</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>2-Min TTL Hold Sweeper (G2)</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Idempotent Booking (G3)</span>
-              </li>
-              <li className="flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Invariant Protection (G5)</span>
-              </li>
-            </ul>
+            <div className="col-span-2 sm:col-span-1">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/90">
+                Guarantees
+              </h4>
+              <ul className="mt-4 space-y-3 text-sm">
+                <li className="flex items-start gap-2">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <span>Zero overselling (G1)</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <span>Automatic hold expiry (G2)</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <span>Idempotent confirmation (G3)</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                  <span>Server-side ownership (G4)</span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Credits */}
-        <div className="mt-12 pt-6 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-gray-500">
+        {/* Bottom */}
+        <div className="flex flex-col items-start justify-between gap-3 border-t border-cream/10 py-6 text-[11px] text-cream/40 sm:flex-row sm:items-center">
           <div>
             &copy; {new Date().getFullYear()} EventFlow. Snovasys Fresher Hiring Challenge.
           </div>
-          <div className="flex items-center gap-4">
-            <span>PostgreSQL 16 &amp; Spring Boot 3.3</span>
-            <span>&bull;</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>PostgreSQL &amp; Spring Boot</span>
+            <span className="text-cream/20">•</span>
             <span>React 19 &amp; Vite</span>
+            <span className="text-cream/20">•</span>
+            <span>Hyderabad, India</span>
           </div>
         </div>
       </div>

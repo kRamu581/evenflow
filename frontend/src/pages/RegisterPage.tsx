@@ -63,6 +63,9 @@ export const RegisterPage: React.FC = () => {
     }
   };
 
+  const inputClass =
+    'w-full rounded-xl border border-ink/10 bg-white px-4 py-3 text-sm text-ink shadow-sm transition-colors placeholder:text-ink/30 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/10';
+
   return (
     <AuthLayout
       title="Create your account"
@@ -74,22 +77,19 @@ export const RegisterPage: React.FC = () => {
       }}
     >
       {/* Brand Eyebrow */}
-      <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#E11D48] mb-4">
-        <span className="w-1.5 h-1.5 rounded-full bg-[#E11D48]" />
-        Create your EventFlow account
-      </div>
+      <div className="eyebrow eyebrow-dot mb-5 text-accent">Create your EventFlow account</div>
 
       {errorMessage && (
-        <div className="mb-5 p-3.5 bg-rose-50 border border-rose-200 text-rose-800 text-xs sm:text-sm rounded-xl flex items-start gap-2.5">
-          <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-[#E11D48]" />
+        <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs text-rose-800 sm:text-sm">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
               First Name
             </label>
             <input
@@ -98,11 +98,11 @@ export const RegisterPage: React.FC = () => {
               value={firstName}
               onChange={(e) => setFirstName(e.target.value)}
               placeholder="Jane"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] text-sm shadow-xs transition-colors"
+              className={inputClass}
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
+            <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
               Last Name
             </label>
             <input
@@ -111,13 +111,13 @@ export const RegisterPage: React.FC = () => {
               value={lastName}
               onChange={(e) => setLastName(e.target.value)}
               placeholder="Doe"
-              className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] text-sm shadow-xs transition-colors"
+              className={inputClass}
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
             Email Address
           </label>
           <input
@@ -126,16 +126,16 @@ export const RegisterPage: React.FC = () => {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="jane.doe@example.com"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] text-sm shadow-xs transition-colors"
+            className={inputClass}
           />
         </div>
 
         <div>
-          <div className="flex justify-between items-center mb-1.5">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700">
+          <div className="mb-1.5 flex items-center justify-between">
+            <label className="block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
               Password
             </label>
-            <span className="text-[11px] text-gray-400">Min 8 characters</span>
+            <span className="text-[10px] text-ink/35">Min 8 characters</span>
           </div>
           <div className="relative">
             <input
@@ -145,21 +145,21 @@ export const RegisterPage: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full pl-3.5 pr-10 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] text-sm shadow-xs transition-colors"
+              className={`${inputClass} pr-11`}
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink/35 transition-colors hover:text-ink"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-gray-700 mb-1.5">
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.14em] text-ink/55">
             Confirm Password
           </label>
           <input
@@ -169,18 +169,18 @@ export const RegisterPage: React.FC = () => {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="••••••••"
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#E11D48]/15 focus:border-[#E11D48] text-sm shadow-xs transition-colors"
+            className={inputClass}
           />
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full mt-2 py-2.5 px-4 bg-gray-900 hover:bg-black text-white font-semibold rounded-lg shadow-xs transition-all flex items-center justify-center gap-2 disabled:opacity-60 text-sm"
+          className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-ink py-3 px-4 text-sm font-semibold text-cream shadow-sm transition-colors hover:bg-ink-700 disabled:opacity-60"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="w-4 h-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               <span>Creating account...</span>
             </>
           ) : (

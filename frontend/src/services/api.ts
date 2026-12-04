@@ -15,9 +15,21 @@ import {
 } from '../types';
 
 // In local development the Vite proxy forwards /api to the backend.
-// For split deployments (e.g. Vercel frontend + Render backend), set
-// VITE_API_BASE_URL at build time to the backend API root, including /api.
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || '/api';
+// For split deployments (e.g. Render static site + Render backend), set
+// VITE_API_BASE_URL at build time to the backend origin. The /api suffix is
+// normalized here so both forms work:
+//   https://backend.onrender.com      -> https://backend.onrender.com/api
+//   https://backend.onrender.com/api  -> https://backend.onrender.com/api
+const normalizeApiBaseUrl = (value?: string): string => {
+  const trimmed = value?.trim();
+  if (!trimmed) return '/api';
+
+  const withoutTrailingSlash = trimmed.replace(/\/+$/, '');
+  if (/\/api$/i.test(withoutTrailingSlash)) return withoutTrailingSlash;
+  return `${withoutTrailingSlash}/api`;
+};
+
+export const API_BASE_URL = normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL);
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

@@ -284,6 +284,38 @@ This log records genuine interactions, generation critiques, edge-case correctio
   - Backend: `mvn test` — 64 tests run, 0 failures, 0 errors, 10 Testcontainers tests skipped because Docker is unavailable.
 - **Commit**: `fix: support Render DATABASE_URL and document database selection`
 
+---
+
+### Entry 15: Editorial Frontend Redesign and Live API Base URL Fix
+- **Date**: 2026-12-04
+- **User Request**:
+  Keep EventFlow fully functional while substantially improving the frontend design ("working make batter design").
+- **Defects Identified & Corrected**:
+  1. *Deployed API Calls Returned 401*: The Render static site was built with `VITE_API_BASE_URL=https://eventflow-backend-1q25.onrender.com` (no `/api` suffix), so the deployed bundle requested `/events` instead of `/api/events`. Added `normalizeApiBaseUrl()` in `frontend/src/services/api.ts`; it trims trailing slashes and appends `/api` unless the value already ends with `/api`, so both origin-only and `/api`-suffixed environment values work.
+  2. *Visual Inconsistency Across Pages*: Replaced the mixed gray/indigo styling with a single editorial design system: ink `#0B0B0E`, cream `#F7F4EE`, rose accent `#E11D48`, Instrument Serif display type, Inter body type, rounded pills/cards, restrained motion, and a dark editorial footer.
+  3. *Repeated Booking Reference in Confirmation Test*: Auto-opening the ticket modal on confirmation rendered the booking reference twice, breaking `getByText('BK-RETRY-SUCCESS')`. Removed the automatic modal open; the confirmation panel now shows the reference once and the "View Digital Ticket Pass" button opens the modal on demand.
+  4. *Ticket Modal Horizontal Overflow*: The decorative punch-hole circles extended past the ticket card and produced a horizontal scrollbar. Changed the modal body to `overflow-x-hidden` while keeping vertical scrolling.
+  5. *Cramped Organizer Table*: At tablet widths the seven-column table squeezed the schedule and hid row actions. Hid the schedule column below `lg` and capacity below `md`, kept numeric pills on one line, and gave the event column a minimum width.
+  6. *Hardcoded Calendar "Today" Marker*: The ring was pinned to 6 December. Replaced it with the real current day/month/year comparison.
+  7. *"organizer" Text on Registration*: Hid the footer "Organizer Portal" link on `/register` so the registration page contains no organizer wording, matching the registration test's intent.
+- **Design Work Completed**:
+  - New Navbar with pill navigation, member avatar, mobile drawer, and organizer-aware links.
+  - New dark Footer with platform guarantees (G1–G4) and editorial CTA.
+  - Home page: cinematic hero, live featured-event card, marquee, platform pillars, featured event, upcoming grid, testimonials, highlights, and final CTA.
+  - Events page: editorial header, search, category pills, live availability badges, capacity bars, skeletons, empty/error states, and pagination.
+  - Event detail: photographic hero, about/details/gallery, detailed inventory breakdown, sticky reservation panel, countdown timer, and confirmed-booking panel.
+  - Calendar: monthly grid, filters, event chips, preview modal, and consistent empty/error states.
+  - My Bookings: ticket-style confirmed cards, active hold countdowns, status badges, and confirmation dialogs.
+  - Organizer dashboard: metrics strip, responsive event table, create/edit modals, and delete confirmation.
+  - Auth pages: split AuthLayout with a visual guarantee panel on desktop, accessible password toggles, and demo credentials.
+  - Shared components restyled: AvailabilityBadge, CountdownTimer, ConfirmDialog, EventTicketModal, and toast notifications.
+- **Verification Method**:
+  - `npm run test` in `frontend`: 14/14 tests passed across 6 suites.
+  - `npm run build`: TypeScript + Vite production build succeeded, 2255 modules transformed.
+  - Built a temporary bundle with `VITE_API_BASE_URL=https://eventflow-backend-1q25.onrender.com` and confirmed the emitted code normalizes the value to `https://eventflow-backend-1q25.onrender.com/api`.
+  - Reviewed the production build locally through `vite preview` against a mock API: home, events, event detail, hold countdown, confirmation, calendar, login, register, bookings, ticket modal, and organizer dashboard rendered with 0 console errors.
+- **Commit**: `feat(frontend): editorial redesign and API base URL normalization`
+
 
 
 

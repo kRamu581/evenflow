@@ -1,6 +1,6 @@
 import React from 'react';
 import { BookingResponse, EventResponse } from '../types';
-import { X, Share2, Info, CheckCircle2, Printer } from 'lucide-react';
+import { CheckCircle2, Info, Printer, Share2, X } from 'lucide-react';
 
 interface EventTicketModalProps {
   isOpen: boolean;
@@ -28,10 +28,13 @@ export const EventTicketModal: React.FC<EventTicketModalProps> = ({
     month: 'short',
     year: 'numeric',
   });
-  const timeStr = dateObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  const timeStr = dateObj.toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 
-  const finalAttendee =
-    attendeeName || booking.userName || 'Registered Attendee';
+  const finalAttendee = attendeeName || booking.userName || 'Registered Attendee';
 
   const verificationUrl = `https://eventflow.app/verify/${booking.bookingReference}`;
   const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&margin=4&data=${encodeURIComponent(
@@ -47,162 +50,174 @@ export const EventTicketModal: React.FC<EventTicketModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Event Ticket"
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/70 p-3 backdrop-blur-sm sm:p-4"
     >
-      <div className="relative w-full max-w-sm sm:max-w-[390px] mx-auto my-auto text-gray-900 max-h-[96vh] flex flex-col">
+      <div className="relative mx-auto flex max-h-[96vh] w-full max-w-[400px] animate-scale-up flex-col">
         {/* Modal Top Bar */}
-        <div className="flex items-center justify-between pb-2 px-1 text-white shrink-0">
+        <div className="flex shrink-0 items-center justify-between px-1 pb-3 text-cream">
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-colors shadow-xs"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-cream/15 text-cream transition-colors hover:bg-cream/25"
             aria-label="Close ticket modal"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
-          <span className="font-semibold text-xs sm:text-sm tracking-wide text-white/95">
-            Event Ticket
+          <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-cream/80">
+            Digital Event Pass
           </span>
-          <div className="w-7" />
+          <div className="w-8" />
         </div>
 
-        {/* The Digital Pass Card (Matching Image 1) */}
-        <div className="bg-white rounded-3xl shadow-2xl overflow-y-auto border border-gray-100 p-5 pt-0 relative">
-          {/* Top Notch / Semicircle punch hole (as seen in Apple Wallet passes) */}
-          <div className="w-12 h-3.5 bg-black/60 rounded-b-xl mx-auto -mt-0.5 mb-3 shadow-inner" />
-
-          {/* Ticket Header Row */}
-          <div className="flex items-center justify-between pb-3 border-b border-gray-100">
-            {/* Left: EventFlow Logo */}
-            <div className="flex items-center">
+        {/* Ticket */}
+        <div className="overflow-y-auto overflow-x-hidden rounded-[1.75rem] border border-ink/10 bg-cream-50 shadow-lift">
+          {/* Ticket Header */}
+          <div className="relative overflow-hidden bg-ink px-6 pb-6 pt-5 text-cream">
+            <div className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-accent/25 blur-3xl" />
+            <div className="relative flex items-center justify-between">
               <img
                 src="/eventflow-logo.png"
                 alt="EventFlow"
-                className="h-6 w-auto object-contain"
+                className="h-5 w-auto object-contain brightness-0 invert"
               />
+              <span className="font-display text-2xl italic tracking-tight text-cream/90">
+                Ticket
+              </span>
             </div>
 
-            {/* Center: Stylized Ticket Script */}
-            <div className="font-serif italic font-extrabold text-xl tracking-tight text-gray-900 select-none">
-              Ticket
-            </div>
-
-            {/* Right: Date & Time in 2 lines */}
-            <div className="text-right text-[11px] leading-tight">
-              <div className="font-semibold text-gray-900">{dayMonth}</div>
-              <div className="text-gray-500 font-mono text-[10px] mt-0.5">{timeStr}</div>
+            <div className="relative mt-6 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-cream/40">
+                  Admit
+                </p>
+                <p className="mt-1 font-display text-5xl leading-none text-cream">
+                  {String(booking.quantity).padStart(2, '0')}
+                </p>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-cream/40">
+                  Date
+                </p>
+                <p className="mt-1 text-xs font-semibold text-cream">{dayMonth}</p>
+                <p className="font-mono text-[10px] text-cream/50">{timeStr}</p>
+              </div>
             </div>
           </div>
 
-          {/* Ticket Body Content */}
-          <div className="py-3 space-y-3 text-left">
-            {/* EVENT */}
+          {/* Perforation */}
+          <div className="relative">
+            <div className="absolute -left-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink" />
+            <div className="absolute -right-3 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-ink" />
+            <div className="border-t border-dashed border-ink/20" />
+          </div>
+
+          {/* Ticket Body */}
+          <div className="space-y-4 px-6 py-5">
             <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-gray-400">
-                EVENT
+              <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/35">
+                Event
               </div>
-              <div className="text-sm sm:text-base font-bold text-gray-900 tracking-tight leading-snug mt-0.5 truncate">
+              <div className="mt-1 font-display text-2xl leading-tight tracking-tight text-ink">
                 {eventTitle}
               </div>
             </div>
 
-            {/* TICKET TYPE / PREISLISTE */}
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-gray-400">
-                TICKET CATEGORY
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/35">
+                  Attendee
+                </div>
+                <div className="mt-1 text-xs font-semibold text-ink">{finalAttendee}</div>
               </div>
-              <div className="text-xs font-medium text-gray-800 mt-0.5 flex items-center justify-between">
-                <span>Standard Admission, {booking.quantity} {booking.quantity === 1 ? 'Attendee' : 'Attendees'}</span>
-                <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                  <CheckCircle2 className="w-3 h-3" />
-                  CONFIRMED
-                </span>
-              </div>
-            </div>
-
-            {/* ATTENDEE / KÄUFER */}
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-wider text-gray-400">
-                ATTENDEE
-              </div>
-              <div className="text-xs font-semibold text-gray-900 mt-0.5">
-                {finalAttendee}
+              <div>
+                <div className="text-[9px] font-bold uppercase tracking-[0.18em] text-ink/35">
+                  Category
+                </div>
+                <div className="mt-1 flex items-center gap-1.5 text-xs font-medium text-ink">
+                  Standard
+                  <span className="inline-flex items-center gap-0.5 rounded-full border border-emerald-200 bg-emerald-50 px-1.5 py-0.5 text-[9px] font-semibold text-emerald-700">
+                    <CheckCircle2 className="h-2.5 w-2.5" />
+                    CONFIRMED
+                  </span>
+                </div>
               </div>
             </div>
 
-            {/* BOOKING REFERENCE */}
-            <div className="bg-[#F8FAFC] p-2 rounded-lg border border-gray-200/80">
-              <div className="flex justify-between items-center text-[9px] font-bold uppercase tracking-wider text-gray-400 mb-0.5">
-                <span>Reference Code</span>
+            <div className="rounded-2xl border border-ink/10 bg-white p-3">
+              <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.18em] text-ink/35">
+                <span>Reference code</span>
                 <span>Verified</span>
               </div>
-              <div className="font-mono text-xs font-semibold text-gray-900 select-all truncate">
-                Pass #{booking.bookingReference}
+              <div className="mt-1 select-all truncate font-mono text-xs font-semibold text-ink">
+                {booking.bookingReference}
               </div>
             </div>
           </div>
 
-          {/* Prominent Center QR Code */}
-          <div className="py-2 flex flex-col items-center justify-center">
-            <div className="p-2.5 bg-white border border-gray-200 rounded-xl shadow-2xs relative">
+          {/* QR */}
+          <div className="flex flex-col items-center px-6 pb-4">
+            <div className="rounded-2xl border border-ink/10 bg-white p-3 shadow-sm">
               <img
                 src={qrCodeUrl}
                 alt={`QR code for ${booking.bookingReference}`}
-                className="w-36 h-36 sm:w-40 sm:h-40 object-contain"
+                className="h-40 w-40 object-contain"
                 loading="eager"
               />
             </div>
 
-            {/* Bottom Row Icons (Share / Info as in reference) */}
-            <div className="w-full flex items-center justify-between px-3 mt-2 text-gray-400">
+            <div className="mt-3 flex w-full items-center justify-between px-2 text-ink/35">
               <button
                 type="button"
                 onClick={() => {
                   if (navigator.share) {
-                    navigator.share({
-                      title: eventTitle,
-                      text: `My ticket for ${eventTitle} (Ref: ${booking.bookingReference})`,
-                      url: verificationUrl,
-                    }).catch(() => {});
+                    navigator
+                      .share({
+                        title: eventTitle,
+                        text: `My ticket for ${eventTitle} (Ref: ${booking.bookingReference})`,
+                        url: verificationUrl,
+                      })
+                      .catch(() => {});
                   }
                 }}
-                className="hover:text-gray-700 transition-colors p-1"
+                className="rounded-full p-1.5 transition-colors hover:bg-white hover:text-ink"
                 aria-label="Share ticket"
               >
-                <Share2 className="w-3.5 h-3.5" />
+                <Share2 className="h-4 w-4" />
               </button>
-              <span className="text-[9px] text-gray-400 tracking-wider uppercase font-mono">
-                SCAN AT ENTRANCE
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em]">
+                Scan at entrance
               </span>
-              <span className="p-1 text-gray-400" title="Cryptographically verified admission">
-                <Info className="w-3.5 h-3.5" />
+              <span
+                className="rounded-full p-1.5"
+                title="Cryptographically verified admission"
+              >
+                <Info className="h-4 w-4" />
               </span>
             </div>
           </div>
 
-          {/* Subtext info */}
-          <div className="pt-2 pb-1 border-t border-gray-100 text-center">
-            <p className="text-[10px] text-gray-500 leading-normal max-w-xs mx-auto">
-              This pass is issued securely by EventFlow with PostgreSQL atomic seat confirmation.
+          {/* Footer */}
+          <div className="border-t border-ink/10 px-6 pb-5 pt-4">
+            <p className="text-center text-[10px] leading-relaxed text-ink/40">
+              Issued securely by EventFlow with PostgreSQL atomic seat confirmation.
             </p>
-          </div>
 
-          {/* Action Buttons */}
-          <div className="mt-3 pt-2 flex items-center gap-2">
-            <button
-              onClick={handlePrint}
-              type="button"
-              className="flex-1 py-2 px-3 bg-gray-900 hover:bg-black text-white text-xs font-semibold rounded-lg shadow-xs transition-colors flex items-center justify-center gap-1.5"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Print Pass</span>
-            </button>
-            <button
-              onClick={onClose}
-              type="button"
-              className="py-2 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-semibold rounded-lg transition-colors shadow-2xs"
-            >
-              Done
-            </button>
+            <div className="mt-4 flex items-center gap-2">
+              <button
+                onClick={handlePrint}
+                type="button"
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-ink py-2.5 px-3 text-xs font-semibold text-cream transition-colors hover:bg-ink-700"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                <span>Print Pass</span>
+              </button>
+              <button
+                onClick={onClose}
+                type="button"
+                className="rounded-full border border-ink/10 bg-white px-4 py-2.5 text-xs font-semibold text-ink/60 transition-colors hover:bg-cream-100"
+              >
+                Done
+              </button>
+            </div>
           </div>
         </div>
       </div>

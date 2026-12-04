@@ -36,7 +36,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       {children}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md w-full px-4 pointer-events-none">
         {toasts.map((toast) => {
-          let bgClass = 'bg-slate-900 text-white border-slate-700';
+          let bgClass = 'bg-ink text-cream border-ink-700';
           let Icon = Info;
           if (toast.type === 'success') {
             bgClass = 'bg-emerald-50 text-emerald-900 border-emerald-200';
@@ -53,16 +53,16 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             <div
               key={toast.id}
               role="alert"
-              className={`pointer-events-auto flex items-start gap-3 p-4 rounded-xl border shadow-lg transition-all duration-200 animate-slide-up ${bgClass}`}
+              className={`pointer-events-auto flex items-start gap-3 rounded-2xl border p-4 shadow-lg transition-all duration-200 animate-slide-up ${bgClass}`}
             >
-              <Icon className="w-5 h-5 mt-0.5 shrink-0" />
-              <p className="text-sm font-medium leading-snug flex-1">{toast.message}</p>
+              <Icon className="mt-0.5 h-5 w-5 shrink-0" />
+              <p className="flex-1 text-sm font-medium leading-snug">{toast.message}</p>
               <button
                 onClick={() => removeToast(toast.id)}
-                className="text-gray-400 hover:text-gray-600 transition-colors"
+                className="text-ink/35 transition-colors hover:text-ink/60"
                 aria-label="Close notification"
               >
-                <X className="w-4 h-4" />
+                <X className="h-4 w-4" />
               </button>
             </div>
           );
