@@ -9,6 +9,7 @@ import com.eventflow.security.UserPrincipal;
 import com.eventflow.service.event.EventService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -19,7 +20,7 @@ import java.time.temporal.ChronoUnit;
 
 @Slf4j
 @Component
-@Profile("dev")
+@Profile({"dev", "seed"})
 @RequiredArgsConstructor
 public class DevDataInitializer implements CommandLineRunner {
 
@@ -28,21 +29,32 @@ public class DevDataInitializer implements CommandLineRunner {
     private final EventService eventService;
     private final PasswordEncoder passwordEncoder;
 
+    @Value("${eventflow.demo.organizer-email:organizer@eventflow.com}")
+    private String organizerEmail;
+
+    @Value("${eventflow.demo.organizer-password:Password123!}")
+    private String organizerPassword;
+
     @Override
     public void run(String... args) {
-        log.info("Dev profile active: Initializing sample data for local testing...");
+        log.info("Demo data seeding active (dev/seed profile): Initializing sample data...");
 
-        // 1. Seed Organizer
-        User organizer = userRepository.findByEmail("organizer@eventflow.com").orElseGet(() -> {
+        // 1. Seed Organizer (promote an existing account if it was registered as a regular user)
+        User organizer = userRepository.findByEmail(organizerEmail).orElseGet(() -> {
             User orgUser = User.builder()
-                    .email("organizer@eventflow.com")
-                    .passwordHash(passwordEncoder.encode("Password123!"))
+                    .email(organizerEmail)
+                    .passwordHash(passwordEncoder.encode(organizerPassword))
                     .firstName("Sarah")
                     .lastName("Connor")
                     .role(UserRole.ROLE_ORGANIZER)
                     .build();
             return userRepository.save(orgUser);
         });
+        if (organizer.getRole() != UserRole.ROLE_ORGANIZER) {
+            organizer.setRole(UserRole.ROLE_ORGANIZER);
+            organizer = userRepository.save(organizer);
+            log.info("Promoted existing account {} to ROLE_ORGANIZER", organizerEmail);
+        }
 
         // 2. Seed Standard User
         userRepository.findByEmail("user@eventflow.com").orElseGet(() -> {

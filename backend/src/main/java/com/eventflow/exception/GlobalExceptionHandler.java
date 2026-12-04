@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -89,6 +90,18 @@ public class GlobalExceptionHandler {
                 .message("Input validation error")
                 .path(request.getRequestURI())
                 .validationErrors(errors)
+                .timestamp(Instant.now())
+                .build();
+        return ResponseEntity.badRequest().body(error);
+    }
+
+    @ExceptionHandler(MissingRequestHeaderException.class)
+    public ResponseEntity<ErrorResponse> handleMissingRequestHeader(MissingRequestHeaderException ex, HttpServletRequest request) {
+        ErrorResponse error = ErrorResponse.builder()
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error("Missing Required Header")
+                .message("Required request header '" + ex.getHeaderName() + "' is missing")
+                .path(request.getRequestURI())
                 .timestamp(Instant.now())
                 .build();
         return ResponseEntity.badRequest().body(error);

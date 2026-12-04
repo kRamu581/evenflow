@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { BookingResponse } from '../types';
-import { bookingService, getErrorMessage } from '../services/api';
+import { BookingResponse, HoldResponse } from '../types';
+import { bookingService, holdService, getErrorMessage } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { useAuth } from '../context/AuthContext';
 import { ConfirmDialog } from '../components/ConfirmDialog';
@@ -25,20 +25,28 @@ export const MyBookingsPage: React.FC = () => {
   const { showToast } = useToast();
   const { user } = useAuth();
   const [bookings, setBookings] = useState<BookingResponse[]>([]);
+  const [holds, setHolds] = useState<HoldResponse[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
   // Cancellation modal state
   const [selectedBooking, setSelectedBooking] = useState<BookingResponse | null>(null);
+  const [selectedHold, setSelectedHold] = useState<HoldResponse | null>(null);
   const [ticketBooking, setTicketBooking] = useState<BookingResponse | null>(null);
   const [isCancelling, setIsCancelling] = useState(false);
+  const [isReleasingHold, setIsReleasingHold] = useState(false);
 
-  const fetchBookings = useCallback(async () => {
+  const fetchReservations = useCallback(async () => {
     setIsLoading(true);
     setErrorMessage(null);
     try {
-      const data = await bookingService.getMyBookings();
-      setBookings(data);
+      const [bookingData, holdData] = await Promise.all([
+        bookingService.getMyBookings(),
+        holdService.getMyHolds(),
+      ]);
+      setBookings(bookingData);
+      setHolds(holdData);
     } catch (err) {
       setErrorMessage(getErrorMessage(err));
     } finally {
@@ -47,8 +55,29 @@ export const MyBookingsPage: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    fetchBookings();
-  }, [fetchBookings]);
+    fetchReservations();
+  }, [fetchReservations]);
+
+  // Keep the countdown of active holds live.
+  useEffect(() => {
+    if (!holds.some((hold) => hold.status === 'ACTIVE')) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [holds]);
+
+  // A confirmed hold is already shown below as a booking, so only show the
+  // holds that are still actionable or that ended without becoming a booking.
+  const visibleHolds = holds.filter((hold) => hold.status !== 'CONFIRMED');
+
+  const getRemainingSeconds = (hold: HoldResponse) => {
+    if (hold.status !== 'ACTIVE') return 0;
+    return Math.max(0, Math.floor((new Date(hold.expiresAt).getTime() - now) / 1000));
+  };
+
+  const formatRemaining = (seconds: number) => {
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+  };
 
   const handleCancelBooking = async () => {
     if (!selectedBooking) return;
@@ -58,11 +87,27 @@ export const MyBookingsPage: React.FC = () => {
       await bookingService.cancelBooking(selectedBooking.bookingReference);
       showToast('Booking cancelled. Seats returned to public availability.', 'info');
       setSelectedBooking(null);
-      await fetchBookings();
+      await fetchReservations();
     } catch (err) {
       showToast(getErrorMessage(err), 'error');
     } finally {
       setIsCancelling(false);
+    }
+  };
+
+  const handleReleaseHold = async () => {
+    if (!selectedHold) return;
+
+    setIsReleasingHold(true);
+    try {
+      await holdService.cancelHold(selectedHold.holdReference);
+      showToast('Hold released. Seats returned to public availability.', 'info');
+      setSelectedHold(null);
+      await fetchReservations();
+    } catch (err) {
+      showToast(getErrorMessage(err), 'error');
+    } finally {
+      setIsReleasingHold(false);
     }
   };
 
@@ -122,10 +167,10 @@ export const MyBookingsPage: React.FC = () => {
             <div className="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center mx-auto mb-3 text-[#E11D48]">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 tracking-tight mb-1">Failed to load bookings</h3>
+            <h3 className="text-lg font-bold text-gray-900 tracking-tight mb-1">Failed to load reservations</h3>
             <p className="text-sm text-gray-600 mb-6 leading-relaxed">{errorMessage}</p>
             <button
-              onClick={fetchBookings}
+              onClick={fetchReservations}
               className="inline-flex items-center gap-2 px-5 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-sm font-semibold transition-colors shadow-xs"
             >
               <RefreshCw className="w-4 h-4" />
@@ -134,8 +179,119 @@ export const MyBookingsPage: React.FC = () => {
           </div>
         )}
 
+        {/* Active / Recent Holds */}
+        {!isLoading && !errorMessage && visibleHolds.length > 0 && (
+          <div className="mb-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+              <div>
+                <h2 className="text-xl font-bold text-gray-900 tracking-tight">Seat Holds</h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  Holds are temporary. Complete the booking before the timer runs out, or release the seats early.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {visibleHolds.map((hold) => {
+                const isActive = hold.status === 'ACTIVE';
+                const isExpired = hold.status === 'EXPIRED';
+                const remainingSeconds = getRemainingSeconds(hold);
+
+                return (
+                  <div
+                    key={hold.id}
+                    className={`rounded-2xl p-5 sm:p-6 border shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-5 ${
+                      isActive
+                        ? 'bg-amber-50/50 border-amber-200'
+                        : 'bg-white border-gray-200/90'
+                    }`}
+                  >
+                    <div className="space-y-2 min-w-0">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${
+                            isActive
+                              ? 'bg-amber-100 text-amber-800 border-amber-300'
+                              : isExpired
+                                ? 'bg-gray-100 text-gray-600 border-gray-200'
+                                : 'bg-rose-50 text-rose-700 border-rose-200'
+                          }`}
+                        >
+                          <Clock className="w-3.5 h-3.5" />
+                          {isActive ? 'ON HOLD' : hold.status}
+                        </span>
+                        <span className="font-mono text-xs text-gray-400">
+                          Ref: <span className="font-bold text-gray-800">{hold.holdReference}</span>
+                        </span>
+                      </div>
+
+                      <h3 className="text-lg font-bold text-gray-900 tracking-tight leading-snug truncate">
+                        {hold.eventTitle}
+                      </h3>
+
+                      <div className="flex flex-wrap items-center gap-4 text-xs text-gray-600">
+                        <div className="flex items-center gap-1.5">
+                          <Ticket className="w-4 h-4 text-[#E11D48]" />
+                          <span className="font-semibold text-gray-900">
+                            {hold.quantity} Seat{hold.quantity > 1 ? 's' : ''}
+                          </span>
+                        </div>
+                        {isActive ? (
+                          <div className="flex items-center gap-1.5 font-semibold text-amber-800">
+                            <Clock className="w-4 h-4" />
+                            <span>
+                              {remainingSeconds > 0
+                                ? `Expires in ${formatRemaining(remainingSeconds)}`
+                                : 'Expiring now...'}
+                            </span>
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-gray-400">
+                            <Clock className="w-4 h-4" />
+                            <span>{formatDate(hold.expiresAt)}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 border-t md:border-t-0 pt-4 md:pt-0">
+                      {isActive && (
+                        <>
+                          <Link
+                            to={`/events/${hold.eventId}`}
+                            className="px-4 py-2.5 bg-gray-900 hover:bg-black text-white rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-xs"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5 text-[#E11D48]" />
+                            <span>Complete Booking</span>
+                          </Link>
+                          <button
+                            onClick={() => setSelectedHold(hold)}
+                            className="px-3.5 py-2.5 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors"
+                          >
+                            <Ban className="w-3.5 h-3.5" />
+                            <span>Release Seats</span>
+                          </button>
+                        </>
+                      )}
+                      {!isActive && (
+                        <Link
+                          to={`/events/${hold.eventId}`}
+                          className="p-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg text-xs font-semibold flex items-center gap-1 transition-colors"
+                        >
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span>View Event</span>
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
         {/* Empty State */}
-        {!isLoading && !errorMessage && bookings.length === 0 && (
+        {!isLoading && !errorMessage && bookings.length === 0 && visibleHolds.length === 0 && (
           <div className="py-16 px-6 text-center bg-white border border-gray-200 rounded-2xl max-w-lg mx-auto shadow-xs">
             <div className="w-12 h-12 rounded-xl bg-gray-50 border border-gray-200/80 flex items-center justify-center mx-auto mb-4 text-gray-400">
               <Ticket className="w-6 h-6" />
@@ -266,6 +422,19 @@ export const MyBookingsPage: React.FC = () => {
         isLoading={isCancelling}
         onConfirm={handleCancelBooking}
         onCancel={() => setSelectedBooking(null)}
+      />
+
+      {/* Hold Release Confirmation Dialog */}
+      <ConfirmDialog
+        isOpen={!!selectedHold}
+        title="Release This Hold?"
+        message={`Release the ${selectedHold?.quantity} seat(s) currently held for ${selectedHold?.eventTitle}? They will return to public availability immediately.`}
+        confirmText="Yes, Release Seats"
+        cancelText="Keep Hold"
+        isDangerous={true}
+        isLoading={isReleasingHold}
+        onConfirm={handleReleaseHold}
+        onCancel={() => setSelectedHold(null)}
       />
 
       {/* Digital Event Ticket Pass (Apple Wallet Style Modal) */}

@@ -241,6 +241,34 @@ This log records genuine interactions, generation critiques, edge-case correctio
     - Verified `/events` page 3-column grid with live availability update (`99 / 100 seats left`).
 - **Commit**: `feat: Complete EventFlow platform with interactive Calendar and SaaS Organizer Portal`
 
+---
+
+### Entry 13: Submission Readiness Audit and Runtime Gate Verification
+- **Date**: 2026-12-04
+- **User Request**: 
+  Audit EventFlow against the Snovasys Fresher Hiring Challenge 2026 requirements, verify the four hard gates (no oversell, automatic expiry, idempotent confirmation, server-side ownership), check the public repo/deployment/PROMPTS.md submission artifacts, and determine whether the project is submission-ready.
+- **AI Initial Output**: 
+  - Reviewed the schema, inventory repository, hold/booking services, security configuration, frontend pages, Docker/CI files, and README.
+  - Ran the application locally with the `dev` profile and exercised the live HTTP API instead of relying only on unit tests.
+  - Ran the full backend and frontend suites and the production frontend build.
+- **Defects Identified & Corrected**:
+  1. *My Bookings Page Omitted Holds*: The page only called `GET /api/bookings/my`, despite `GET /api/holds/my` already existing. Added a live "Seat Holds" section with countdown, Complete Booking, and Release Seats actions plus a confirmation dialog, and added a regression test.
+  2. *Missing `Idempotency-Key` Returned HTTP 500*: Spring's `MissingRequestHeaderException` fell through to the generic handler. Added a dedicated handler returning HTTP 400 with a clear message; verified live.
+  3. *Broken Vercel API Rewrite*: `vercel.json` used `https://${BACKEND_API_URL}/api/$1`, but Vercel does not interpolate environment variables in rewrite destinations. Replaced it with a build-time `VITE_API_BASE_URL` (including `/api`) and a SPA-only fallback, so the frontend can call any backend origin directly.
+  4. *No Organizer/Sample Data in a Production Database*: Seeding was limited to `@Profile("dev")` with H2. Extended the initializer to a `seed` profile backed by PostgreSQL, made organizer credentials overridable via `EVENTFLOW_DEMO_ORGANIZER_EMAIL` / `EVENTFLOW_DEMO_ORGANIZER_PASSWORD`, promoted an existing account if needed, and enabled `seed` by default in Docker Compose.
+  5. *No Deployment Documentation*: Added Docker single-host and Render + Vercel split-deployment instructions, demo credentials, CORS requirements, and the reason the `/api` rewrite was removed.
+- **Runtime Verification Results**:
+  - G1 (no oversell): 30 concurrent holds against capacity 5 produced exactly 5 successes and 25 HTTP 409 responses; final inventory was available=0, held=5, booked=0.
+  - G2 (expiry): after the 120-second TTL the scheduled worker transitioned the hold to EXPIRED and returned 3 seats; event inventory returned to available=100, held=0.
+  - G3 (idempotency): 10 concurrent confirms with the same key all returned the same single booking reference and `GET /bookings/my` contained exactly one booking; reusing a key for a different hold returned HTTP 409.
+  - G4 (ownership): a second user's confirm and cancel attempts both returned HTTP 403; each user's booking list contained only their own booking.
+  - Header fix: confirm without `Idempotency-Key` now returns HTTP 400 with "Required request header 'Idempotency-Key' is missing".
+- **Verification Method**:
+  - Backend: `mvn test` — 60 tests run, 0 failures, 0 errors, 10 Testcontainers tests skipped because Docker is unavailable.
+  - Frontend: `npm run test` — 14 tests passed across 6 files; `npm run build` — TypeScript + Vite production build succeeded.
+- **Remaining Submission Blocker**: No working public deployment URL was found (`https://eventflow.vercel.app` is an unrelated page). The public GitHub repo exists, but the deployed app link and submission form still need to be completed before the deadline.
+- **Commit**: `Pending commit of submission-readiness fixes`
+
 
 
 

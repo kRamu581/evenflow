@@ -14,7 +14,10 @@ import {
   ApiError
 } from '../types';
 
-export const API_BASE_URL = '/api';
+// In local development the Vite proxy forwards /api to the backend.
+// For split deployments (e.g. Vercel frontend + Render backend), set
+// VITE_API_BASE_URL at build time to the backend API root, including /api.
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL?.trim() || '/api';
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
